@@ -35,15 +35,26 @@ s = s[:start] + """    return PopScope(
         }
       },
       child: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          physics: const NeverScrollableScrollPhysics(),
-          children: [
-            for (final item in visibleNavItems)
-              _KeepAliveWrapper(child: widget.children[item.branchIndex]),
-          ],
-        ),
-        bottomNavigationBar: NightlyNav(
+        body: Row(children: [
+          if (MediaQuery.sizeOf(context).width >= 600)
+            NightlyNavRail(
+              destinations: [
+                for (final item in visibleNavItems)
+                  NightlyDestination(item.label, item.icon, item.branchIndex),
+              ],
+              selected: widget.navigationShell.currentIndex,
+              onSelected: (branch) => _onNavTap(branch, visibleNavItems),
+            ),
+          Expanded(child: PageView(
+            controller: _pageController,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              for (final item in visibleNavItems)
+                _KeepAliveWrapper(child: widget.children[item.branchIndex]),
+            ],
+          )),
+        ]),
+        bottomNavigationBar: MediaQuery.sizeOf(context).width >= 600 ? null : NightlyNav(
           destinations: [
             for (final item in visibleNavItems)
               NightlyDestination(item.label, item.icon, item.branchIndex),
@@ -62,6 +73,8 @@ a = s.index("  bool _navigationCompact")
 b = s.index("  bool get _isWatchingVideo", a)
 s = s[:a] + s[b:]
 s = s.replace("    final themeSettings = ref.watch(themeSettingsProvider);\n", "")
+s = s.replace("    final isWide = MediaQuery.sizeOf(context).width > 800;", "    final isWide = MediaQuery.sizeOf(context).width >= 1000 && const {TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux}.contains(defaultTargetPlatform);")
+s = s.replace("import 'dart:async';", "import 'dart:async';\nimport 'package:flutter/foundation.dart';")
 s = s.replace("import 'package:ani_dash/shared/providers/settings/theme_notifier.dart';\n", "")
 # dart:ui may be used by remaining helper widgets; let analyzer flag it if unused.
 p.write_text(s)

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:ani_dash/nightly/nightly_hub.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +39,7 @@ class HeaderSection extends ConsumerWidget {
           const SizedBox(width: 4),
           const _NotificationInboxButton(),
           const SizedBox(width: 4),
-          IconButton.filledTonal(tooltip: 'Settings', onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined)),
+          IconButton.filledTonal(tooltip: 'Quick access', onPressed: () => showNightlyHub(context), icon: const Icon(Icons.grid_view_rounded)),
         ]),
         const SizedBox(height: 14),
         Text('Your next adventure', style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
