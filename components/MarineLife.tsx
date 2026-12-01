@@ -50,10 +50,11 @@ function Body({species,color,tail,flippers}:{species:Species;color:string;tail:R
   </group>
  </group>
 }
-function Animal({route}:{route:Route}){
+function Animal({route,high}:{route:Route;high:boolean}){
  const root=useRef<THREE.Group>(null),tail=useRef<THREE.Group>(null),flippers=useRef<THREE.Group>(null),ripples=useRef<THREE.Mesh>(null),spray=useRef<THREE.Group>(null);
- useFrame(({clock})=>{const t=clock.getElapsedTime();if(!root.current)return;const a=route.phase+t*route.speed;
+ useFrame(({clock,camera})=>{const t=clock.getElapsedTime();if(!root.current)return;const a=route.phase+t*route.speed;
   const x=route.x+route.r*Math.cos(a),z=route.z+route.r*Math.sin(a),wave=oceanWave(x,z,t);
+  const range=high?145:90;root.current.visible=(camera.position.x-x)**2+(camera.position.z-z)**2<range**2;if(!root.current.visible)return;
   const s=route.species,leap=s==='dolphin'?Math.pow(Math.max(0,Math.sin(t*.75+route.phase)),7)*2.2:0;
   const depth=s==='whale'?.16:s==='shark'?.20:s==='dolphin'?.30:s==='turtle'?.09:s==='ray'?.45:.32;
   const y=WATER_LEVEL+wave-depth+leap+Math.sin(t*1.6+route.phase)*.07;
@@ -65,11 +66,12 @@ function Animal({route}:{route:Route}){
  });
  return <group ref={root} scale={route.scale}>
   <Body species={route.species} color={route.color} tail={tail} flippers={flippers}/>
-  {(route.species==='whale'||route.species==='dolphin'||route.species==='shark'||route.species==='turtle')&&<mesh ref={ripples} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[route.species==='whale'?1.6:.7,route.species==='whale'?1.75:.79,24]}/><meshBasicMaterial color="#e4fbff" transparent opacity={.2} depthWrite={false} side={THREE.DoubleSide}/></mesh>}
+  {route.species==='fish'&&[-1,1].map((side,i)=><group key={side} position={[side*.6, -.10, .45+i*.38]} scale={.73}><mesh scale={[.20,.27,.45]}><sphereGeometry args={[1,10,6]}/><meshStandardMaterial color={route.color}/></mesh><mesh position={[0,0,.49]} rotation={[Math.PI/2,0,0]}><coneGeometry args={[.18,.36,3]}/><meshStandardMaterial color={route.color}/></mesh></group>)}
+  {(route.species==='whale'||route.species==='dolphin'||route.species==='shark'||route.species==='turtle')&&<mesh ref={ripples} renderOrder={2} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[route.species==='whale'?1.6:.7,route.species==='whale'?1.75:.79,24]}/><meshBasicMaterial color="#e4fbff" transparent opacity={.2} depthWrite={false} side={THREE.DoubleSide}/></mesh>}
   {route.species==='whale'&&<group ref={spray} visible={false} position={[0,1,-.6]}>{[-1,0,1].map(i=><mesh key={i} position={[i*.24,1.0,0]} rotation={[0,0,i*.25]}><coneGeometry args={[.15,2.2,8]}/><meshBasicMaterial color="#c7f5ff" transparent opacity={.65} depthWrite={false}/></mesh>)}</group>}
  </group>
 }
 export function MarineLife({high}:{high:boolean}){
  const routes=useMemo(()=>makeMarineRoutes(high),[high]);
- return <group>{routes.map((r,i)=><Animal key={i} route={r}/>)}</group>
+ return <group>{routes.map((r,i)=><Animal key={i} route={r} high={high}/>)}</group>
 }

@@ -982,7 +982,11 @@ function MatchScene({
       else {
         const tune=VEHICLE_TUNING[d.vehicleId]??{speed:1,accel:1,turn:1};
         d.rotY -= yawDelta(d.smoothSteer,d.speed,baseTurnRate*tune.turn*(onWater?.78:1),dt,drifting,d.isPlayer?1:diffCfg.aiTurnEfficiency);
-        d.speed=advanceSpeed(d.speed,throttle,baseMaxSpeed*surfaceSpeedMult*tune.speed,baseAccel*tune.accel*(onWater?.78:1),dt,surface==='mud',d.boostTimer>0);
+        const cap=baseMaxSpeed*surfaceSpeedMult*tune.speed;
+        if(onWater && throttle>=0 && Math.abs(d.speed)>cap*(d.boostTimer>0?1.16:1)) {
+          const target=Math.sign(d.speed)*cap*(d.boostTimer>0?1.16:1);
+          d.speed=THREE.MathUtils.lerp(d.speed,target,1-Math.exp(-dt*2.4));
+        } else d.speed=advanceSpeed(d.speed,throttle,cap,baseAccel*tune.accel*(onWater?.78:1),dt,surface==='mud',d.boostTimer>0);
       }
 
       // Align velocity smoothly along -Z heading (balanced traction vs intentional drift)

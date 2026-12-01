@@ -154,7 +154,7 @@ function AmphibiousEffects({animRef,track}:{animRef?:React.MutableRefObject<Vehi
       </group>)}
     </group>
     <group ref={wake} visible={false}>
-      {Array.from({length:6},(_,i)=><mesh key={i} ref={el=>{rings.current[i]=el}} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.82,1,28,1,0,Math.PI]}/><meshBasicMaterial color="#e7ffff" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}
+      {Array.from({length:6},(_,i)=><mesh key={i} ref={el=>{rings.current[i]=el}} renderOrder={2} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.82,1,28,1,0,Math.PI]}/><meshBasicMaterial color="#e7ffff" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}
     </group>
   </group>
 }
