@@ -93,6 +93,8 @@ function WheelMesh({
         />
         <meshStandardMaterial color={rimColor} roughness={0.45} />
       </mesh>
+      {/* Tire tread ribs */}
+      {Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <mesh key={i} position={[Math.sin(a)*radius*.97,0,Math.cos(a)*radius*.97]} rotation={[0,a,0]}><boxGeometry args={[radius*.22,width*.85,.035]}/><meshStandardMaterial color='#343a40' roughness={.94}/></mesh>;})}
       {/* Lug hub */}
       <mesh>
         <cylinderGeometry
@@ -172,6 +174,10 @@ export function CartoonVehicle({
           cargoPos: [0, 0.74, 0.78] as [number, number, number],
           threeWheeler: false,
         };
+      case 'postal_rocket': return {wheelR:0.36,wheelW:0.33,frontZ:-1.08,rearZ:1.05,trackX:0.9,seatPos:[0,0.55,-.34] as [number,number,number],cargoPos:[0,0.78,.8] as [number,number,number],threeWheeler:false};
+      case 'mango_monster': return {wheelR:0.64,wheelW:0.48,frontZ:-1.08,rearZ:1.05,trackX:1.1,seatPos:[0,0.85,-.34] as [number,number,number],cargoPos:[0,1.02,.8] as [number,number,number],threeWheeler:false};
+      case 'island_mini': return {wheelR:0.34,wheelW:0.33,frontZ:-1.08,rearZ:1.05,trackX:0.78,seatPos:[0,0.55,-.34] as [number,number,number],cargoPos:[0,0.78,.8] as [number,number,number],threeWheeler:false};
+      case 'harbor_hauler': return {wheelR:0.49,wheelW:0.33,frontZ:-1.08,rearZ:1.05,trackX:1.02,seatPos:[0,0.55,-.34] as [number,number,number],cargoPos:[0,0.78,.8] as [number,number,number],threeWheeler:false};
       case 'banana_express':
       default:
         return {
@@ -204,7 +210,7 @@ export function CartoonVehicle({
 
     if (chassisRef.current) {
       chassisRef.current.position.y = susp;
-      chassisRef.current.rotation.z = roll;
+      chassisRef.current.rotation.z = roll + Math.sin(t*9)*Math.min(.022,Math.abs(anim?.speed??0)*.0015);
       chassisRef.current.rotation.x = pitch;
     }
 
@@ -534,9 +540,44 @@ export function CartoonVehicle({
           </group>
         )}
 
+        {vehicleId==='postal_rocket' && <group><mesh position={[0,0.66,-0.4]} castShadow={castShadow}><boxGeometry args={[1.72,0.44,1.95]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,1.08,-0.25]} castShadow={castShadow}><boxGeometry args={[1.26,0.47,0.85]}/><meshStandardMaterial color={"#273b50"} roughness={.48}/></mesh>
+<mesh position={[0,1.32,-0.25]} castShadow={castShadow}><boxGeometry args={[1.35,0.13,0.9]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,0.93,1.32]} castShadow={castShadow}><boxGeometry args={[1.75,0.13,0.38]}/><meshStandardMaterial color={"#252d39"} roughness={.48}/></mesh>
+<mesh position={[0,0.65,1.2]} castShadow={castShadow}><boxGeometry args={[1.7,0.23,0.48]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,0.91,-1.06]} castShadow={castShadow}><boxGeometry args={[0.16,0.025,0.63]}/><meshStandardMaterial color={"#fff2c3"} roughness={.48}/></mesh>
+<mesh position={[0,0.5,-1.41]} castShadow={castShadow}><boxGeometry args={[1.74,0.15,0.18]}/><meshStandardMaterial color={"#27303a"} roughness={.48}/></mesh>
+<mesh position={[-0.61,0.85,1.25]} castShadow={castShadow}><boxGeometry args={[0.09,0.29,0.12]}/><meshStandardMaterial color={"#252d39"} roughness={.48}/></mesh>
+<mesh position={[0.61,0.85,1.25]} castShadow={castShadow}><boxGeometry args={[0.09,0.29,0.12]}/><meshStandardMaterial color={"#252d39"} roughness={.48}/></mesh></group>}
+        {vehicleId==='mango_monster' && <group><mesh position={[0,0.87,0]} castShadow={castShadow}><boxGeometry args={[1.77,0.42,2.76]}/><meshStandardMaterial color={"#313b37"} roughness={.48}/></mesh>
+<mesh position={[0,1.24,-0.46]} castShadow={castShadow}><boxGeometry args={[1.83,0.65,1.42]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,1.68,-0.35]} castShadow={castShadow}><boxGeometry args={[1.62,0.24,1.05]}/><meshStandardMaterial color={"#fff2c3"} roughness={.48}/></mesh>
+<mesh position={[0,1.47,-1.05]} castShadow={castShadow}><boxGeometry args={[1.4,0.37,0.12]}/><meshStandardMaterial color={"#395e77"} roughness={.48}/></mesh>
+<mesh position={[0,1.03,0.8]} castShadow={castShadow}><boxGeometry args={[1.78,0.22,1.3]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[-0.8,1.3,0.8]} castShadow={castShadow}><boxGeometry args={[0.14,0.44,1.3]}/><meshStandardMaterial color={"#384238"} roughness={.48}/></mesh>
+<mesh position={[0.8,1.3,0.8]} castShadow={castShadow}><boxGeometry args={[0.14,0.44,1.3]}/><meshStandardMaterial color={"#384238"} roughness={.48}/></mesh>
+<mesh position={[0,0.9,-1.47]} castShadow={castShadow}><boxGeometry args={[1.92,0.25,0.2]}/><meshStandardMaterial color={"#303837"} roughness={.48}/></mesh>
+<mesh position={[0,1.86,-0.35]} castShadow={castShadow}><boxGeometry args={[1.5,0.08,0.35]}/><meshStandardMaterial color={"#20252b"} roughness={.48}/></mesh></group>}
+        {vehicleId==='island_mini' && <group><mesh position={[0,0.65,-0.05]} castShadow={castShadow}><boxGeometry args={[1.45,0.58,2.45]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,1.17,-0.45]} castShadow={castShadow}><boxGeometry args={[1.21,0.53,0.85]}/><meshStandardMaterial color={"#90c8dc"} roughness={.48}/></mesh>
+<mesh position={[0,1.44,-0.45]} castShadow={castShadow}><boxGeometry args={[1.35,0.18,0.98]}/><meshStandardMaterial color={"#fff2c3"} roughness={.48}/></mesh>
+<mesh position={[0,0.7,0.96]} castShadow={castShadow}><boxGeometry args={[1.45,0.23,0.78]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[-0.66,0.94,0.93]} castShadow={castShadow}><boxGeometry args={[0.13,0.37,0.8]}/><meshStandardMaterial color={"#fff2c3"} roughness={.48}/></mesh>
+<mesh position={[0.66,0.94,0.93]} castShadow={castShadow}><boxGeometry args={[0.13,0.37,0.8]}/><meshStandardMaterial color={"#fff2c3"} roughness={.48}/></mesh>
+<mesh position={[0,0.51,-1.3]} castShadow={castShadow}><boxGeometry args={[1.52,0.16,0.16]}/><meshStandardMaterial color={"#e2ddd1"} roughness={.48}/></mesh>
+<mesh position={[0,0.84,-1.27]} castShadow={castShadow}><boxGeometry args={[0.55,0.2,0.05]}/><meshStandardMaterial color={"#343a40"} roughness={.48}/></mesh></group>}
+        {vehicleId==='harbor_hauler' && <group><mesh position={[0,0.72,-0.66]} castShadow={castShadow}><boxGeometry args={[1.78,0.62,1.3]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,1.3,-0.55]} castShadow={castShadow}><boxGeometry args={[1.7,0.76,1.25]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,1.42,-1.19]} castShadow={castShadow}><boxGeometry args={[1.52,0.42,0.11]}/><meshStandardMaterial color={"#52718a"} roughness={.48}/></mesh>
+<mesh position={[0,1.73,-0.55]} castShadow={castShadow}><boxGeometry args={[1.78,0.14,1.3]}/><meshStandardMaterial color={"#343b43"} roughness={.48}/></mesh>
+<mesh position={[0,1.87,-0.55]} castShadow={castShadow}><boxGeometry args={[0.45,0.17,0.23]}/><meshStandardMaterial color={"#ffb41e"} roughness={.48}/></mesh>
+<mesh position={[0,0.76,0.76]} castShadow={castShadow}><boxGeometry args={[1.78,0.22,1.5]}/><meshStandardMaterial color={"#404c52"} roughness={.48}/></mesh>
+<mesh position={[-0.82,1.02,0.78]} castShadow={castShadow}><boxGeometry args={[0.15,0.34,1.5]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0.82,1.02,0.78]} castShadow={castShadow}><boxGeometry args={[0.15,0.34,1.5]}/><meshStandardMaterial color={paintColor} roughness={.48}/></mesh>
+<mesh position={[0,0.46,-1.37]} castShadow={castShadow}><boxGeometry args={[1.85,0.22,0.24]}/><meshStandardMaterial color={"#343b43"} roughness={.48}/></mesh></group>}
         {/* Shared Recognizable Headlights (-Z) */}
         {[-0.52, 0.52].map((hx, idx) => (
-          <mesh key={idx} position={[hx, 0.72, -1.36]}>
+          <mesh key={idx} position={[hx, 0.72, -1.36]} rotation={[Math.PI/2,0,0]}>
             <cylinderGeometry args={[0.13, 0.13, 0.1, 12]} />
             <meshStandardMaterial
               color="#FFF9E8"

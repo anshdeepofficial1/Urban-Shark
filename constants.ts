@@ -373,7 +373,13 @@ export const VEHICLES: readonly VehicleDefinition[] = [
     defaultColor: '#53C7EC',
     badge: 'MINI PICKUP',
   },
+{id:'postal_rocket',name:'POSTAL ROCKET',tagline:'Retro sports courier with racing stripes and rear wing',defaultColor:'#ef715c',badge:'SPORT COUPE'},
+{id:'mango_monster',name:'MANGO MONSTER',tagline:'Lifted monster pickup with huge all-terrain tires',defaultColor:'#82a848',badge:'MONSTER 4X4'},
+{id:'island_mini',name:'ISLAND MINI',tagline:'Compact vintage city courier with two-tone roof',defaultColor:'#d994e6',badge:'CITY COMPACT'},
+{id:'harbor_hauler',name:'HARBOR HAULER',tagline:'Heavy industrial flatbed with amber beacon',defaultColor:'#edb24d',badge:'HEAVY TRUCK'},
 ];
+
+export const VEHICLE_TUNING: Partial<Record<VehicleId,{speed:number;accel:number;turn:number}>> = {postal_rocket:{speed:1.16,accel:1.14,turn:0.92},mango_monster:{speed:0.84,accel:0.9,turn:0.83},island_mini:{speed:0.93,accel:1.12,turn:1.15},harbor_hauler:{speed:0.83,accel:0.76,turn:0.86}};
 
 export const PAINT_SWATCHES: readonly {name: string; hex: string}[] = [
   {name: 'Banana Gold', hex: '#FFD43B'},

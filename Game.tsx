@@ -1,3 +1,4 @@
+import {VEHICLE_TUNING} from './constants';
 import {smoothSteering,yawDelta,advanceSpeed} from './utils/driving';
 import {Html} from '@react-three/drei';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
@@ -968,8 +969,9 @@ function MatchScene({
       d.smoothSteer = smoothSteering(d.smoothSteer,rawSteer,dt,drifting);
       if(d.spinTimer>0){d.rotY+=dt*7.8;d.speed*=Math.max(0,1-dt*1.9);}
       else {
-        d.rotY -= yawDelta(d.smoothSteer,d.speed,baseTurnRate,dt,drifting,d.isPlayer?1:diffCfg.aiTurnEfficiency);
-        d.speed=advanceSpeed(d.speed,throttle,baseMaxSpeed*surfaceSpeedMult,baseAccel,dt,surface==='mud',d.boostTimer>0);
+        const tune=VEHICLE_TUNING[d.vehicleId]??{speed:1,accel:1,turn:1};
+        d.rotY -= yawDelta(d.smoothSteer,d.speed,baseTurnRate*tune.turn,dt,drifting,d.isPlayer?1:diffCfg.aiTurnEfficiency);
+        d.speed=advanceSpeed(d.speed,throttle,baseMaxSpeed*surfaceSpeedMult*tune.speed,baseAccel*tune.accel,dt,surface==='mud',d.boostTimer>0);
       }
 
       // Align velocity smoothly along -Z heading (balanced traction vs intentional drift)

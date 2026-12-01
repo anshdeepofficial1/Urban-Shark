@@ -35,7 +35,11 @@ export type VehicleId =
   | 'banana_express'
   | 'jungle_buggy'
   | 'turbo_tuk'
-  | 'coconut_cruiser';
+  | 'coconut_cruiser'
+  | 'postal_rocket'
+  | 'mango_monster'
+  | 'island_mini'
+  | 'harbor_hauler';
 
 export type MonkeyId = 'sunny' | 'blaze' | 'bolt' | 'sprout';
 
