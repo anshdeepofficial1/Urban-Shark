@@ -1,0 +1,7 @@
+app/
+upstream/
+*.apk
+*.jks
+key.properties
+.dart_tool/
+build/

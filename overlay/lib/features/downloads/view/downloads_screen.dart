@@ -66,7 +66,13 @@ class DownloadsScreen extends ConsumerWidget {
             unselectedLabelColor: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        body: TabBarView(
+        body: Column(children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: Row(children: [
+            Expanded(child: _DownloadSummary(label: 'Saved', count: downloads.where((d) => d.state == DownloadStatus.downloaded).length, icon: Icons.download_done_rounded)),
+            const SizedBox(width: 8),
+            Expanded(child: _DownloadSummary(label: 'In progress', count: downloads.where((d) => d.state == DownloadStatus.downloading || d.state == DownloadStatus.queued || d.state == DownloadStatus.paused).length, icon: Icons.downloading_rounded)),
+          ])),
+          Expanded(child: TabBarView(
           children: [
             _buildDownloadList(context, downloads, groupByAnime: true),
             _buildDownloadList(
@@ -89,8 +95,8 @@ class DownloadsScreen extends ConsumerWidget {
               groupByAnime: true,
             ),
           ],
-        ),
-
+        )),
+        ]),
         ),
       ),
     );
@@ -237,6 +243,28 @@ class DownloadsScreen extends ConsumerWidget {
       itemBuilder: (context, index) {
         return DownloadCard(item: items[index]);
       },
+    );
+  }
+}
+
+class _DownloadSummary extends StatelessWidget {
+  const _DownloadSummary({required this.label, required this.count, required this.icon});
+  final String label;
+  final int count;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final c = t.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: c.secondaryContainer, borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(icon, color: c.onSecondaryContainer),
+        const SizedBox(height: 6),
+        Text('$count', style: t.textTheme.headlineMedium?.copyWith(color: c.onSecondaryContainer)),
+        Text(label, style: t.textTheme.labelMedium?.copyWith(color: c.onSecondaryContainer)),
+      ]),
     );
   }
 }

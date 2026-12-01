@@ -36,7 +36,7 @@ s = s[:start] + """    return PopScope(
       },
       child: Scaffold(
         body: Row(children: [
-          if (MediaQuery.sizeOf(context).width >= 600)
+          if ((MediaQuery.sizeOf(context).width >= 600 && MediaQuery.sizeOf(context).height >= 480))
             NightlyNavRail(
               destinations: [
                 for (final item in visibleNavItems)
@@ -54,7 +54,7 @@ s = s[:start] + """    return PopScope(
             ],
           )),
         ]),
-        bottomNavigationBar: MediaQuery.sizeOf(context).width >= 600 ? null : NightlyNav(
+        bottomNavigationBar: (MediaQuery.sizeOf(context).width >= 600 && MediaQuery.sizeOf(context).height >= 480) ? null : NightlyNav(
           destinations: [
             for (final item in visibleNavItems)
               NightlyDestination(item.label, item.icon, item.branchIndex),

@@ -698,7 +698,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'U/A 16+',
+                    'Rating not provided',
                     style: TextStyle(
                       color: colorScheme.primary,
                       fontSize: 12,
@@ -707,7 +707,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Violence, Action, Strong Language, Drama',
+                    'Check the official title information for content guidance.',
                     style: TextStyle(
                       color: colorScheme.onSurfaceVariant,
                       fontSize: 12,
