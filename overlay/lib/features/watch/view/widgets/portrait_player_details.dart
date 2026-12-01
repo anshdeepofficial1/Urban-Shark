@@ -419,8 +419,8 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 : 'E${widget.episodeNumber} - $cleanTitle',
             style: TextStyle(
               color: colorScheme.onSurface,
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
               height: 1.25,
             ),
           ),
@@ -474,7 +474,10 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
           const SizedBox(height: 14),
 
           // 4. Interactive Action Row: Like, Dislike, Download, More Options
-          Row(
+          Wrap(
+            spacing: 6,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               // Like Button
               InkWell(
@@ -505,7 +508,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        _formatCount(_likeCount),
+                        _isLiked ? 'Liked' : 'Like',
                         style: TextStyle(
                           color:
                               _isLiked
@@ -552,7 +555,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        _formatCount(_dislikeCount),
+                        _isDisliked ? 'Disliked' : 'Dislike',
                         style: TextStyle(
                           color:
                               _isDisliked
@@ -566,8 +569,6 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                   ),
                 ),
               ),
-
-              const Spacer(),
 
               // Download Button
               IconButton.filledTonal(
@@ -622,7 +623,7 @@ class _PortraitPlayerDetailsState extends ConsumerState<PortraitPlayerDetails> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

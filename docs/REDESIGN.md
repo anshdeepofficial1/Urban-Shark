@@ -6,7 +6,9 @@ Design direction: an editorial, artwork-led streaming product with meaningful sh
 - New home masthead, featured carousel, content rail heading and media cards.
 - Discover header, manga masthead, offline library title and removal of hard-coded test download button.
 - Grouped settings sections and a new detail-tab selected surface.
-- Remove artificial player reaction counts: local reactions only.
+- Player center controls now have distinct primary and secondary actions; seek area expanded, canceled seeks reset correctly, episode details use local reaction labels rather than invented counts.
+- Details masthead and library tabs updated.
+- Added widget tests for navigation branch mapping, single destination handling and theme roles.
 - Independent package ID and Nightly update repository; isolated build pipeline.
 
 ## Not complete
