@@ -13,6 +13,8 @@ export interface VehicleAnimationState {
   wheelSpin: number;
   isBoosting: boolean;
   pose: MonkeyPose;
+  onWater?: boolean;
+  waterline?: number;
 }
 
 export interface CartoonVehicleProps {
@@ -119,6 +121,43 @@ const CARGO_OFFSETS: readonly [number, number, number][] = [
  * steering knuckles, suspension roll/pitch, cargo crates, and seated monkey driver.
  * Strictly authored facing -Z with wheel bottoms resting at Y = 0.
  */
+function AmphibiousEffects({animRef,track}:{animRef?:React.MutableRefObject<VehicleAnimationState>;track:number}){
+  const hull=useRef<THREE.Group>(null),wake=useRef<THREE.Group>(null);
+  const rings=useRef<(THREE.Mesh|null)[]>([]);
+  const props=useRef<(THREE.Group|null)[]>([]);
+  useFrame(({clock},delta)=>{
+    const a=animRef?.current;const active=!!a?.onWater;
+    if(!hull.current||!wake.current)return;
+    const blend=1-Math.exp(-delta*7);
+    const next=THREE.MathUtils.lerp(hull.current.scale.y,active?1:0,blend);
+    hull.current.scale.y=next;hull.current.visible=next>.015;
+    const speed=Math.abs(a?.speed??0);const t=clock.getElapsedTime();
+    wake.current.visible=active&&speed>.55;
+    wake.current.position.y=(a?.waterline??.2)+.09;
+    wake.current.rotation.y=(a?.speed??0)<0?Math.PI:0;
+    for(let i=0;i<rings.current.length;i++){const mesh=rings.current[i];if(!mesh)continue;const phase=(t*.8+i/6)%1;
+      mesh.position.z=1.3+phase*(2.8+speed*.22);
+      mesh.scale.set((.7+phase*2.0),(.48+phase*.75),1);
+      (mesh.material as THREE.MeshBasicMaterial).opacity=(1-phase)*Math.min(.68,speed*.075);
+    }
+    for(const p of props.current)if(p)p.rotation.z+=delta*(3+speed*2);
+  });
+  return <group>
+    <group ref={hull} scale={[1,0,1]} visible={false}>
+      {[-1,1].map((side,i)=><group key={side} position={[side*(track+.37),.25,0]}>
+        <mesh rotation={[Math.PI/2,0,0]}><capsuleGeometry args={[.27,2.2,4,12]}/><meshStandardMaterial color="#f3bb3f" roughness={.55}/></mesh>
+        {[-.7,.7].map(z=><mesh key={z} position={[0,0,z]}><boxGeometry args={[.55,.48,.12]}/><meshStandardMaterial color="#344353"/></mesh>)}
+        <group position={[0,0,1.42]} ref={el=>{props.current[i]=el}}>
+          <mesh><sphereGeometry args={[.15,8,6]}/><meshStandardMaterial color="#526571"/></mesh>
+          {[0,Math.PI/2].map(rot=><mesh key={rot} rotation={[0,0,rot]}><boxGeometry args={[.62,.11,.07]}/><meshStandardMaterial color="#a7c9d2" metalness={.55} roughness={.35}/></mesh>)}
+        </group>
+      </group>)}
+    </group>
+    <group ref={wake} visible={false}>
+      {Array.from({length:6},(_,i)=><mesh key={i} ref={el=>{rings.current[i]=el}} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[.82,1,28,1,0,Math.PI]}/><meshBasicMaterial color="#e7ffff" transparent opacity={0} depthWrite={false} side={THREE.DoubleSide}/></mesh>)}
+    </group>
+  </group>
+}
 export function CartoonVehicle({
   vehicleId,
   monkeyId,
@@ -249,6 +288,7 @@ export function CartoonVehicle({
 
   return (
     <group>
+      <AmphibiousEffects animRef={animRef} track={spec.trackX}/>
       {/* Wheels rest with bottom strictly at Y = 0 */}
       {spec.threeWheeler ? (
         <group

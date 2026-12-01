@@ -1084,6 +1084,7 @@ export function getSurfaceType(x: number, z: number): SurfaceType {
 }
 
 export function getRegionName(x: number, z: number): string {
+  if(getSurfaceType(x,z)==='water')return 'OPEN OCEAN';
   if(Math.hypot(x-(-232),z-(-20))<67)return 'MANGO PORT';
 if(Math.hypot(x-(0),z-(-238))<69)return 'CLOUDTOP ISLAND';
 if(Math.hypot(x-(12),z-(238))<67)return 'SUNSET ISLAND';

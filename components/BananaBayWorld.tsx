@@ -7,6 +7,7 @@ import {
 } from '@react-three/rapier';
 import React, {useMemo, useRef} from 'react';
 import * as THREE from 'three';
+import {MarineLife} from './MarineLife';
 import {PLAYER_BASE_SLOTS} from '../constants';
 import {
   BOOST_PADS,
@@ -185,15 +186,15 @@ return shore;
         col=mix(col,vec3(.39,.69,.79),fresnel*.50);
         float haze=smoothstep(160.0,550.0,length(cameraPosition-vWorld));
         col=mix(col,vec3(.46,.86,.98),haze);
-        gl_FragColor=vec4(col,1.0);
+        gl_FragColor=vec4(col,mix(.74,.88,depth));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-    side:THREE.DoubleSide,
+    side:THREE.DoubleSide, transparent:true, depthWrite:false,
   }),[]);
   useFrame(({clock})=>{material.uniforms.uTime.value=clock.getElapsedTime();});
   React.useEffect(()=>()=>material.dispose(),[material]);
-  return <mesh position={[0,WATER_LEVEL,0]} rotation={[-Math.PI/2,0,0]} material={material}>
+  return <mesh position={[0,WATER_LEVEL,0]} rotation={[-Math.PI/2,0,0]} material={material} renderOrder={1}>
     <planeGeometry args={[1600,1600,100,100]}/>
   </mesh>;
 }
@@ -898,6 +899,7 @@ export function BananaBayWorld({
 
       {/* Stylized Tropical Ocean & Coastal Foam */}
       <StylizedOcean />
+      <MarineLife high={castShadow}/>
 
       {/* Connected Multi-Region Roads & City Plaza */}
       <RoadNetwork asphaltTex={asphaltTex} dirtTex={dirtTex} />

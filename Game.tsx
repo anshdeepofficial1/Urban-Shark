@@ -1,5 +1,5 @@
 import {VEHICLE_TUNING} from './constants';
-import {smoothSteering,yawDelta,advanceSpeed} from './utils/driving';
+import {smoothSteering,yawDelta,advanceSpeed,waterFloatHeight,waterDriveHeight,oceanWave} from './utils/driving';
 import {Html} from '@react-three/drei';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {Bloom, EffectComposer} from '@react-three/postprocessing';
@@ -905,7 +905,18 @@ function MatchScene({
       let surfaceSpeedMult = d.isPlayer ? 1.0 : diffCfg.aiSpeedFactor;
       let lateralGrip = drifting ? 2.65 : 8.4;
 
-      if (surface === 'dirt') {
+      const onWater = surface === 'water';
+      const enteringWater = onWater && !animRefs.current[i].onWater;
+      if (onWater) {
+        surfaceSpeedMult *= .72;
+        lateralGrip = 2.8;
+        drifting = false;
+        if (enteringWater) {
+          d.driftCharge=0; d.wasDrifting=false;
+          spawnBurst(d.x,WATER_LEVEL+.18,d.z,'#dffbff',12,4,.23,.65);
+          if(d.isPlayer){gameAudio.playWaterSplash();pushNotice('AMPHIBIOUS MODE — EXPLORE THE OCEAN!','#53C7EC');}
+        }
+      } else if (surface === 'dirt') {
         surfaceSpeedMult *= 0.92;
         lateralGrip = drifting ? 2.4 : 6.6;
       } else if (surface === 'grass') {
@@ -970,8 +981,8 @@ function MatchScene({
       if(d.spinTimer>0){d.rotY+=dt*7.8;d.speed*=Math.max(0,1-dt*1.9);}
       else {
         const tune=VEHICLE_TUNING[d.vehicleId]??{speed:1,accel:1,turn:1};
-        d.rotY -= yawDelta(d.smoothSteer,d.speed,baseTurnRate*tune.turn,dt,drifting,d.isPlayer?1:diffCfg.aiTurnEfficiency);
-        d.speed=advanceSpeed(d.speed,throttle,baseMaxSpeed*surfaceSpeedMult*tune.speed,baseAccel*tune.accel,dt,surface==='mud',d.boostTimer>0);
+        d.rotY -= yawDelta(d.smoothSteer,d.speed,baseTurnRate*tune.turn*(onWater?.78:1),dt,drifting,d.isPlayer?1:diffCfg.aiTurnEfficiency);
+        d.speed=advanceSpeed(d.speed,throttle,baseMaxSpeed*surfaceSpeedMult*tune.speed,baseAccel*tune.accel*(onWater?.78:1),dt,surface==='mud',d.boostTimer>0);
       }
 
       // Align velocity smoothly along -Z heading (balanced traction vs intentional drift)
@@ -986,7 +997,7 @@ function MatchScene({
       body.setLinvel(toVec3({x: d.vx, y: 0, z: d.vz}), true);
 
       // Vertical Terrain, Bridge, Overlook Slope & Ramp Jump Physics
-      const groundY = getGroundSurfaceHeight(d.x, d.z);
+      const groundY = onWater ? waterFloatHeight(WATER_LEVEL,d.x,d.z,t) : getGroundSurfaceHeight(d.x,d.z);
       const ramp = getRampSampleAt(d.x, d.z);
       if (d.grounded && ramp && ramp.boostUp && d.speed > 9.0) {
         d.vy = 7.2 + d.speed * 0.16;
@@ -994,7 +1005,10 @@ function MatchScene({
         if (d.isPlayer) gameAudio.playRetroJump();
       }
 
-      if (!d.grounded || d.y > groundY + 0.12) {
+      if (onWater) {
+        d.y=waterDriveHeight(d.y,groundY,dt);
+        d.vy=0;d.grounded=true;
+      } else if (!d.grounded || d.y > groundY + 0.12) {
         d.vy += gravity * dt;
         d.y += d.vy * dt;
         if (d.y <= groundY) {
@@ -1013,17 +1027,10 @@ function MatchScene({
         d.grounded = true;
       }
 
-      // Water plunge recovery
-      if (
-        surface === 'water' &&
-        d.y <= WATER_LEVEL + 0.18 &&
-        d.recoverCooldown <= 0
-      ) {
-        recoverDriverToSafeRoad(d, i, true);
-      }
+      // Amphibious mode retains cargo and position. Manual road recovery remains available.
 
       // Suspension, Wheel Steering & Chassis Pitch/Roll
-      const terrainSlopePitch = THREE.MathUtils.clamp(
+      const terrainSlopePitch = onWater ? Math.sin(t*1.4+d.z*.11)*.045 : THREE.MathUtils.clamp(
         (getGroundSurfaceHeight(d.x - fwdX * 1.4, d.z - fwdZ * 1.4) - groundY) *
           0.32,
         -0.28,
@@ -1035,6 +1042,8 @@ function MatchScene({
         Math.min(1, dt * 10),
       );
       const anim = animRefs.current[i];
+      anim.onWater=onWater;
+      anim.waterline=WATER_LEVEL+oceanWave(d.x,d.z,t)-d.y;
       anim.speed = d.speed;
       anim.steerAngle = d.steerAngle;
       anim.wheelSpin += (d.speed * dt) / 0.42;
@@ -1055,7 +1064,7 @@ function MatchScene({
         -0.28,
         0.28,
       );
-      anim.roll = THREE.MathUtils.lerp(anim.roll, targetRoll, Math.min(1, dt * 9));
+      anim.roll = THREE.MathUtils.lerp(anim.roll, targetRoll+(onWater?Math.sin(t*1.7+d.x*.08)*.065:0), Math.min(1, dt * 9));
       anim.pitch = THREE.MathUtils.lerp(
         anim.pitch,
         targetPitch,
@@ -1085,7 +1094,9 @@ function MatchScene({
       }
 
       // Tire Smoke & Surface Dust Particles
-      if (d.grounded && Math.abs(d.speed) > 6.5 && ms.wheelDustTimer <= 0) {
+      if (onWater && Math.abs(d.speed)>1.8 && ms.wheelDustTimer<=0) {
+        spawnBurst(d.x-fwdX*1.5,WATER_LEVEL+.10,d.z-fwdZ*1.5,'#e5fcff',2,2.4,.18,.55);
+      } else if (d.grounded && Math.abs(d.speed) > 6.5 && ms.wheelDustTimer <= 0) {
         if (
           drifting ||
           surface === 'dirt' ||
