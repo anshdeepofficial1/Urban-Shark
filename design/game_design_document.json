@@ -1,0 +1,121 @@
+{
+  "title": "Banana Bandits",
+  "language": [
+    "en"
+  ],
+  "hook": "Haul bananas smash rival trucks",
+  "game_overview": "Drive chunky utility trucks across tropical Banana Bay, grabbing banana crates, bumping AI rivals, and hauling cargo to your base before time expires.",
+  "artstyle": "3d-cartoon",
+  "genre": "racing",
+  "winning_condition": "Deliver the most banana crates to your base before the 3-minute match timer expires, with completed delivery trips breaking ties.",
+  "losing_condition": "Finish the 3-minute match with fewer delivered banana crates and fewer completed trips than the leading AI bandit.",
+  "player_mode": "single_player",
+  "supported_orientations": [
+    "landscape"
+  ],
+  "input_methods": [
+    "touch",
+    "mouse",
+    "keyboard"
+  ],
+  "score_options": {
+    "score_type": "points",
+    "score_order": "higher_is_better"
+  },
+  "low_end_device_support": false,
+  "mobile_playable": true,
+  "content_descriptors": [],
+  "controls": [
+    {
+      "input": "W / Up Arrow or Mobile Gas Button",
+      "action": "Accelerate the utility vehicle forward along its heading (-Z local axis)."
+    },
+    {
+      "input": "S / Down Arrow or Mobile Brake Button",
+      "action": "Brake and drive in reverse."
+    },
+    {
+      "input": "A/D or Left/Right Arrows or Mobile Steer Pad",
+      "action": "Steer the vehicle left and right with speed-sensitive turning."
+    },
+    {
+      "input": "Spacebar or Mobile Drift Button",
+      "action": "Engage handbrake drift for tight cornering and tire smoke."
+    },
+    {
+      "input": "R or Mobile Recover Button",
+      "action": "Recover an overturned or stranded vehicle back onto a nearby safe road."
+    },
+    {
+      "input": "Escape",
+      "action": "Open or close the in-game pause and settings overlay."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Design Pillars",
+      "content": "1. Chaotic Arcade Driving: Playful, slightly bouncy utility vehicles with drifting, ramps, boosts, and recoverable rollovers. 2. Risk-Reward Hauling: Carry up to 5 banana crates at once, risking drops from heavy rival collisions before banking points at base. 3. Bold Tropical Personality: Saturated island visuals, expressive cartoon monkeys, and punchy angular arcade UI.",
+      "summary": "Core creative pillars for Banana Bandits."
+    },
+    {
+      "title": "Core Loop",
+      "content": "Players and three AI monkey bandits race across Banana Bay for a 3-minute match. Drivers collect spawning banana crates (up to 5 carried), weave through shortcuts, ramps, mud patches, and banana peels, collide with rivals to knock loose carried crates, and drive into their colored base zone to score points. When the timer reaches 0:00, scores freeze and the player with the highest delivered bananas (tie-broken by completed deliveries) wins on the podium.",
+      "summary": "Collect crates, evade or bump rivals, bank cargo, win in 3 minutes."
+    },
+    {
+      "title": "Core Mechanics",
+      "content": "Vehicles feature progressive acceleration, smoothed speed-sensitive steering that stays stable at highway speed, intentional handbrake drifting with a mini-turbo exit boost, surface traction differences (asphalt, packed dirt, grass, sand, mud), boost pads, and wooden jump ramps. Approaching a crate collects it into the open truck bed (max 5). Heavy vehicle collisions with cooldown protection spill cargo onto the road. Water entry triggers safe road recovery with a small cargo penalty.",
+      "summary": "Smoothed speed-sensitive driving, intentional drift boost, 5-crate hauling, and recovery."
+    },
+    {
+      "title": "3D Camera & Movement Alignment",
+      "content": "Coordinate System: Three.js right-handed space (+Y Up, +X Right, -Z Forward). All four vehicles and monkey drivers are authored facing -Z. Vehicle Steering: Left/Right adjusts yaw angle (rotY -= steer * turnRate * dt) and Forward drives along -sin(rotY), -cos(rotY). Camera: Elevated third-person chase camera smoothly interpolating behind the vehicle heading with subtle speed FOV widening, landing bounce, and toggleable impact shake.",
+      "summary": "Third-person chase camera and Three.js -Z forward vehicle steering."
+    },
+    {
+      "title": "3D Scene & Environment Structure",
+      "content": "Scene Separation: Bright tropical daylight theme with warm sun lighting (sunIntensity >= 3.0, ambientIntensity >= 1.5), hemisphere sky/ground bounce, drifting fluffy clouds, and a multi-layered animated turquoise ocean with shoreline foam surf. Topography: Large interconnected Banana Bay island featuring Banana Bay City (street grid, market plaza, colorful shops, lamps), Old Harbor (wooden docks, warehouses, crane, bobbing boats), Jungle Interior (3 wooden bridges, dirt shortcuts, dense canopy, mud trails), Banana Plantation (banana rows, farm sheds, fences), and Scenic Overlook (uphill switchback road, cliff guardrail, giant jump ramp).",
+      "summary": "Expanded 5-region Banana Bay island with stylized ocean, shoreline foam, and slope-hugging roads."
+    },
+    {
+      "title": "Characters & Vehicles",
+      "content": "Monkeys: Yellow Delivery Monkey, Red Racing Monkey, Blue Mechanic Monkey, and Green Jungle Explorer Monkey, each built in 3D with oversized heads, rounded ears, animated eyes/brows, and expressive reactions seated inside open cabs. Vehicles: Banana Express (delivery truck), Jungle Buggy (off-road rig), Turbo Tuk (3-wheel cargo trike), and Coconut Cruiser (mini pickup), all with animated wheels, steering, body roll, suspension bounce, and visible stacked crates, plus selectable paint swatches.",
+      "summary": "Four cartoon monkeys and four balanced customizable utility trucks."
+    },
+    {
+      "title": "AI Opponents & Difficulty",
+      "content": "Three AI rivals drive independent vehicles using the same physics and cargo rules, routed across a 28-node connected road and dirt-shortcut graph so they navigate city streets, harbor docks, jungle bridges, and the Scenic Overlook switchback to collect crates, ram rivals, and bank cargo at their bases.",
+      "summary": "Three road-graph AI bandits navigating streets, bridges, shortcuts, and hills."
+    },
+    {
+      "title": "Fairness Tools",
+      "content": "Includes glowing beacon beams above the player's delivery base, floating crate markers, readable opponent name/cargo tags, a directional arrow guiding back to base when carrying cargo, an accurate world-coordinate minimap, a 2-second spawn/collision immunity window after cargo drop, and instant R-key/button recovery.",
+      "summary": "World-space markers, delivery arrows, collision cooldowns, and safe recovery."
+    },
+    {
+      "title": "Juice & Game Feel",
+      "content": "Anticipation/Input Juice: Squash-and-stretch buttons, engine pitch scaling, FOV kick on boost pads, and chassis tilt on acceleration and steering. State Change Juice: Tire smoke and brief skid marks during handbrake drift, dust puffs on dirt/sand, visible bouncing crates in the bed, and 30-second timer warning pulse. Impact/Resolution Juice: Cartoon impact stars, banana pickup bursts, water splash droplets, floating +1/+5 delivery text, subtle camera shake, and podium confetti.",
+      "summary": "Anticipation, state-change, and impact audio-visual feedback."
+    },
+    {
+      "title": "Audio & HUD Architecture",
+      "content": "Audio: Upbeat tropical loop plus pitched procedural SFX for speed-reactive engine pulses, tire drift skids, water splashes, collisions, pickups, deliveries, jumps, countdown, and podium fanfare. HUD: Angular high-contrast cards (#FFD43B, #20252B, #FFF9E8, #53C7EC, #F45B48, #65BC68)\u2014top-left real-world Banana Bay navigation map alongside cargo (0/5), banked score & live standings, top-center 3:00 timer & current zone badge, top-right Menu button, and bottom-right speedometer with segmented speed bar.",
+      "summary": "Tropical soundtrack/SFX, speed-modulated engine/drift audio, top-area navigation map, and refined HUD."
+    },
+    {
+      "title": "Accessibility & Settings",
+      "content": "Settings screen provides functional Music Volume, SFX Volume, Master Mute, Camera Shake reduction toggle, Graphics Quality preset (High/Balanced affecting shadow resolution and particle count), and clear desktop/mobile control diagrams, persisted locally.",
+      "summary": "Functional audio sliders, camera shake toggle, quality presets, and controls."
+    },
+    {
+      "title": "Structural Integrity",
+      "content": "Animated 3D Tropical Garage Main Menu (Play, Garage, How to Play, Settings) -> Difficulty & Match Setup -> Cinematic Island Flyover & 3-2-1-GO Countdown -> 3-Minute Banana Bay Match (with Escape Pause Menu) -> Tropical Podium Results Screen with Rematch (full state reset), Change Difficulty, and Main Menu.",
+      "summary": "Full commercial menu flow from 3D garage to podium rematch."
+    },
+    {
+      "title": "Virtual Touch Controls Implementation",
+      "content": "Conditionally render touch controls when useIsMobile() is true: bottom-left steer left/right pad and bottom-right gas, brake/reverse, handbrake drift, and recover buttons. Wire onPointerDown, onPointerUp, onPointerLeave, and onPointerCancel on every button to prevent stuck inputs, apply touch-none and select-none, and set pointer-events-auto strictly on buttons rather than full-screen overlay containers. Show a clean landscape rotation prompt if the mobile viewport is portrait.",
+      "summary": "Responsive multi-touch landscape controls using useIsMobile."
+    }
+  ]
+}

@@ -1,31 +1,33 @@
-# AniDash Nightly — Urban Shark
+# Banana Bandits — Island Rush
 
-Independent Material 3 Expressive Flutter redesign of AniDash.
+Web-first arcade delivery game built from the supplied Banana Bandits project. React, Three.js, React Three Fiber and Rapier. No external game service required for solo gameplay. The original stylized arcade interface, character roster, vehicle selection, rival AI and cargo mechanics remain.
 
-## Project structure
-- `overlay/lib/nightly/`: new design system, adaptive navigation, quick access, recoverable UI states.
-- `overlay/lib/features/`: redesigned screens, with original providers, callbacks and models retained.
-- `overlay/lib/shared/`: shared media presentation.
-- `overlay/test/`: new UI contract tests.
-- `scripts/assemble.py`: reproducible integration against the immutable upstream commit.
-- `scripts/bootstrap.sh`: generates a complete, conventional Flutter project in `app/`.
-- `.github/workflows/nightly.yml`: builds, checks, and exports complete source and debug APK artifacts.
+## Run
 
-## Build from source
+Node.js 22 recommended.
+
 ```sh
-bash scripts/bootstrap.sh
-cd app
-flutter pub get
-flutter analyze --no-fatal-infos --no-fatal-warnings
-flutter test
-flutter build apk --debug
+npm install
+npm test
+npm run dev
 ```
 
-Flutter 3.35.7 and Java 21 are used by CI. The separate application ID is `com.anidash.anime.nightly` (debug suffix added by Gradle).
+Production: `npm run build`, then `npm run preview`. Deploy `dist/` to a static web host (Vite preset on Vercel). No environment variables are required for standalone solo mode.
 
-## Status
-Active development. The source retains the existing AniDash engine through commit `c8727f2957bd1e3100b0f47dd7bf1e487c7e9c0c`. Existing features are integrated, not re-certified. No release claim is made until CI and device playback, auth, sync and accessibility checks pass.
+## Controls
 
-[Builds and full source artifacts](https://github.com/anshdeepofficial1/Urban-Shark/actions) · [Design and parity checklist](docs/REDESIGN.md) · [Upstream](https://github.com/anshdeepofficial1/AniDash) · [Material Expressive skill](https://github.com/asimawdah/material-expressive-skill)
+WASD / arrows drive; Space drifts; R recovers; Esc pauses; M expands the map. Touch controls are available on mobile; landscape is recommended. Select Explore Islands for a no-timer session, or Play Race for a 5-minute cargo competition. Existing graphics settings retain High and Balanced modes; touch devices start on Balanced by default.
 
-The original project is Apache-2.0 licensed. Its license and attribution remain in the assembled source.
+## Changes
+
+- Expanded main island, coastal highway, Coconut Town, Coral Key, causeway and offshore scenery. 51 connected navigation nodes, 77 road links and 46 cargo spawns.
+- Procedural ocean shading with animated waves, coastal shallows, surf, sun glints and Fresnel-style highlights; no remote texture required.
+- Instanced roads and vegetation, detailed building facades, revised terrain shading.
+- Progressive throttle, speed-sensitive steering, gentler boost, braking and reverse; live monkey poses and chassis-following reactions.
+- Standalone HTML/Vite/Tailwind setup, responsive UI and CI for logic tests and production build.
+
+## Verification and limitations
+
+Logic tests check route connectivity, dry cargo and road sampling, and the actual driving helper. TypeScript syntax was checked locally; dependency installation and browser/WebGL rendering need a connected environment. This is an original game inspired by the public Deadline Delivery gameplay concept, not its assets, source, or exact animation rig. Graphics and device frame rate require live testing. Background music in the supplied project still references its original remote audio URL; offline audio is not guaranteed. Mobile is a responsive web version, not an Android APK. The web app manifest does not provide full offline installation.
+
+Reference: https://store.steampowered.com/app/3745310/DEADLINE_DELIVERY/

@@ -1,0 +1,605 @@
+import {useFrame} from '@react-three/fiber';
+import React, {useMemo, useRef} from 'react';
+import * as THREE from 'three';
+import type {MonkeyId, VehicleId} from '../types';
+import {MonkeyDriver, type MonkeyPose} from './MonkeyDriver';
+
+export interface VehicleAnimationState {
+  speed: number;
+  steerAngle: number;
+  roll: number;
+  pitch: number;
+  suspensionOffset: number;
+  wheelSpin: number;
+  isBoosting: boolean;
+  pose: MonkeyPose;
+}
+
+export interface CartoonVehicleProps {
+  vehicleId: VehicleId;
+  monkeyId: MonkeyId;
+  paintColor: string;
+  cargoCount?: number;
+  animRef?: React.MutableRefObject<VehicleAnimationState>;
+  spinPreviewWheels?: boolean;
+  hideDriver?: boolean;
+  castShadow?: boolean;
+}
+
+/** Single 3D Banana Crate prop (used both on vehicle cargo beds and road pickups). */
+export function BananaCrateModel({
+  scale = 1,
+  castShadow = true,
+}: {
+  scale?: number;
+  castShadow?: boolean;
+}) {
+  return (
+    <group scale={scale}>
+      {/* Wooden crate base */}
+      <mesh position={[0, 0.2, 0]} castShadow={castShadow}>
+        <boxGeometry args={[0.56, 0.38, 0.56]} />
+        <meshStandardMaterial color="#C88A4B" roughness={0.85} />
+      </mesh>
+      {/* Crate corner trim */}
+      <mesh position={[0, 0.2, 0]}>
+        <boxGeometry args={[0.6, 0.08, 0.6]} />
+        <meshStandardMaterial color="#9C622B" roughness={0.85} />
+      </mesh>
+      {/* Curved stylized banana bunch on top */}
+      <group position={[0, 0.42, 0]}>
+        {[-0.1, 0, 0.1].map((bx, i) => (
+          <mesh
+            key={i}
+            position={[bx, 0.06, 0]}
+            rotation={[0.25, (i - 1) * 0.28, (i - 1) * 0.2]}
+            castShadow={castShadow}>
+            <capsuleGeometry args={[0.055, 0.24, 4, 8]} />
+            <meshStandardMaterial color="#FFD43B" roughness={0.45} />
+          </mesh>
+        ))}
+        {/* Banana stem tip */}
+        <mesh position={[0, 0.17, -0.04]}>
+          <cylinderGeometry args={[0.025, 0.035, 0.08, 6]} />
+          <meshStandardMaterial color="#5D4037" roughness={0.8} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function WheelMesh({
+  radius,
+  width,
+  rimColor,
+  castShadow,
+}: {
+  radius: number;
+  width: number;
+  rimColor: string;
+  castShadow: boolean;
+}) {
+  return (
+    <group rotation={[0, 0, Math.PI / 2]}>
+      {/* Chunky tire */}
+      <mesh castShadow={castShadow}>
+        <cylinderGeometry args={[radius, radius, width, 16]} />
+        <meshStandardMaterial color="#20252B" roughness={0.85} />
+      </mesh>
+      {/* Outer sidewall bevel */}
+      <mesh>
+        <cylinderGeometry
+          args={[radius * 0.72, radius * 0.72, width + 0.03, 12]}
+        />
+        <meshStandardMaterial color={rimColor} roughness={0.45} />
+      </mesh>
+      {/* Lug hub */}
+      <mesh>
+        <cylinderGeometry
+          args={[radius * 0.28, radius * 0.28, width + 0.06, 8]}
+        />
+        <meshStandardMaterial color="#FFF9E8" roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+const CARGO_OFFSETS: readonly [number, number, number][] = [
+  [-0.3, 0, 0.0],
+  [0.3, 0, 0.0],
+  [-0.3, 0, 0.6],
+  [0.3, 0, 0.6],
+  [0.0, 0.42, 0.3],
+];
+
+/**
+ * Handcrafted stylized 3D cartoon utility vehicle with animated wheels,
+ * steering knuckles, suspension roll/pitch, cargo crates, and seated monkey driver.
+ * Strictly authored facing -Z with wheel bottoms resting at Y = 0.
+ */
+export function CartoonVehicle({
+  vehicleId,
+  monkeyId,
+  paintColor,
+  cargoCount = 0,
+  animRef,
+  spinPreviewWheels = false,
+  hideDriver = false,
+  castShadow = true,
+}: CartoonVehicleProps) {
+  const chassisRef = useRef<THREE.Group>(null);
+  const flSteerRef = useRef<THREE.Group>(null);
+  const frSteerRef = useRef<THREE.Group>(null);
+  const flSpinRef = useRef<THREE.Group>(null);
+  const frSpinRef = useRef<THREE.Group>(null);
+  const rlSpinRef = useRef<THREE.Group>(null);
+  const rrSpinRef = useRef<THREE.Group>(null);
+  const cargoGroupRef = useRef<THREE.Group>(null);
+  const exhaustRef = useRef<THREE.Mesh>(null);
+
+  const spec = useMemo(() => {
+    switch (vehicleId) {
+      case 'jungle_buggy':
+        return {
+          wheelR: 0.48,
+          wheelW: 0.38,
+          frontZ: -1.05,
+          rearZ: 1.05,
+          trackX: 0.98,
+          seatPos: [0, 0.56, -0.15] as [number, number, number],
+          cargoPos: [0, 0.78, 0.82] as [number, number, number],
+          threeWheeler: false,
+        };
+      case 'turbo_tuk':
+        return {
+          wheelR: 0.38,
+          wheelW: 0.3,
+          frontZ: -1.15,
+          rearZ: 0.95,
+          trackX: 0.86,
+          seatPos: [0, 0.52, -0.32] as [number, number, number],
+          cargoPos: [0, 0.72, 0.78] as [number, number, number],
+          threeWheeler: true,
+        };
+      case 'coconut_cruiser':
+        return {
+          wheelR: 0.42,
+          wheelW: 0.34,
+          frontZ: -1.05,
+          rearZ: 1.0,
+          trackX: 0.94,
+          seatPos: [0, 0.54, -0.25] as [number, number, number],
+          cargoPos: [0, 0.74, 0.78] as [number, number, number],
+          threeWheeler: false,
+        };
+      case 'banana_express':
+      default:
+        return {
+          wheelR: 0.41,
+          wheelW: 0.33,
+          frontZ: -1.02,
+          rearZ: 1.02,
+          trackX: 0.92,
+          seatPos: [0, 0.58, -0.45] as [number, number, number],
+          cargoPos: [0, 0.76, 0.75] as [number, number, number],
+          threeWheeler: false,
+        };
+    }
+  }, [vehicleId]);
+
+  useFrame(({clock}, delta) => {
+    const dt = Math.min(delta, 0.1);
+    const anim = animRef?.current;
+    const t = clock.getElapsedTime();
+
+    const wheelSpin = anim
+      ? anim.wheelSpin
+      : spinPreviewWheels
+        ? t * 3.5
+        : 0;
+    const steer = anim ? anim.steerAngle : Math.sin(t * 0.8) * 0.12;
+    const roll = anim ? anim.roll : 0;
+    const pitch = anim ? anim.pitch : 0;
+    const susp = anim ? anim.suspensionOffset : Math.sin(t * 4) * 0.02;
+
+    if (chassisRef.current) {
+      chassisRef.current.position.y = susp;
+      chassisRef.current.rotation.z = roll;
+      chassisRef.current.rotation.x = pitch;
+    }
+
+    if (flSteerRef.current) flSteerRef.current.rotation.y = steer;
+    if (frSteerRef.current) frSteerRef.current.rotation.y = steer;
+
+    // Negative X rotation rolls forward toward -Z!
+    if (flSpinRef.current) flSpinRef.current.rotation.x = -wheelSpin;
+    if (frSpinRef.current) frSpinRef.current.rotation.x = -wheelSpin;
+    if (rlSpinRef.current) rlSpinRef.current.rotation.x = -wheelSpin;
+    if (rrSpinRef.current) rrSpinRef.current.rotation.x = -wheelSpin;
+
+    if (cargoGroupRef.current && anim) {
+      cargoGroupRef.current.rotation.z = roll * 1.4;
+      cargoGroupRef.current.position.y =
+        spec.cargoPos[1] + Math.abs(Math.sin(t * 14)) * (Math.abs(anim.speed) * 0.002);
+    }
+
+    if (exhaustRef.current) {
+      const pulse = 1 + Math.sin(t * 24) * (anim?.isBoosting ? 0.35 : 0.08);
+      exhaustRef.current.scale.set(pulse, pulse, 1);
+    }
+    void dt;
+  });
+
+  const rimColor =
+    vehicleId === 'banana_express'
+      ? '#FFD43B'
+      : vehicleId === 'jungle_buggy'
+        ? '#F4D58D'
+        : vehicleId === 'turbo_tuk'
+          ? '#FFF9E8'
+          : '#53C7EC';
+
+  const clampedCargo = Math.max(0, Math.min(5, cargoCount));
+
+  return (
+    <group>
+      {/* Wheels rest with bottom strictly at Y = 0 */}
+      {spec.threeWheeler ? (
+        <group
+          ref={flSteerRef}
+          position={[0, spec.wheelR, spec.frontZ]}>
+          <group ref={flSpinRef}>
+            <WheelMesh
+              radius={spec.wheelR}
+              width={spec.wheelW}
+              rimColor={rimColor}
+              castShadow={castShadow}
+            />
+          </group>
+        </group>
+      ) : (
+        <>
+          <group
+            ref={flSteerRef}
+            position={[-spec.trackX, spec.wheelR, spec.frontZ]}>
+            <group ref={flSpinRef}>
+              <WheelMesh
+                radius={spec.wheelR}
+                width={spec.wheelW}
+                rimColor={rimColor}
+                castShadow={castShadow}
+              />
+            </group>
+          </group>
+          <group
+            ref={frSteerRef}
+            position={[spec.trackX, spec.wheelR, spec.frontZ]}>
+            <group ref={frSpinRef}>
+              <WheelMesh
+                radius={spec.wheelR}
+                width={spec.wheelW}
+                rimColor={rimColor}
+                castShadow={castShadow}
+              />
+            </group>
+          </group>
+        </>
+      )}
+
+      <group position={[-spec.trackX, spec.wheelR, spec.rearZ]}>
+        <group ref={rlSpinRef}>
+          <WheelMesh
+            radius={spec.wheelR}
+            width={spec.wheelW}
+            rimColor={rimColor}
+            castShadow={castShadow}
+          />
+        </group>
+      </group>
+      <group position={[spec.trackX, spec.wheelR, spec.rearZ]}>
+        <group ref={rrSpinRef}>
+          <WheelMesh
+            radius={spec.wheelR}
+            width={spec.wheelW}
+            rimColor={rimColor}
+            castShadow={castShadow}
+          />
+        </group>
+      </group>
+
+      {/* Suspended Bouncy Chassis */}
+      <group ref={chassisRef}>
+        {/* Undercarriage Frame */}
+        <mesh position={[0, 0.42, 0]} castShadow={castShadow}>
+          <boxGeometry args={[1.45, 0.24, 2.75]} />
+          <meshStandardMaterial color="#20252B" roughness={0.8} />
+        </mesh>
+
+        {/* --- 1. BANANA EXPRESS (Chunky Delivery Van) --- */}
+        {vehicleId === 'banana_express' && (
+          <group>
+            {/* Rounded Front Cab (-Z) */}
+            <mesh position={[0, 0.92, -0.58]} castShadow={castShadow}>
+              <boxGeometry args={[1.66, 0.85, 1.32]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            {/* Cab Roof */}
+            <mesh position={[0, 1.44, -0.45]} castShadow={castShadow}>
+              <boxGeometry args={[1.5, 0.24, 1.15]} />
+              <meshStandardMaterial color="#FFF9E8" roughness={0.5} />
+            </mesh>
+            {/* Roof Delivery Sign */}
+            <mesh position={[0, 1.66, -0.55]} castShadow={castShadow}>
+              <boxGeometry args={[0.92, 0.26, 0.45]} />
+              <meshStandardMaterial color="#FFD43B" roughness={0.4} />
+            </mesh>
+            {/* Windshield Frame (-Z) */}
+            <mesh position={[0, 1.05, -1.25]}>
+              <boxGeometry args={[1.38, 0.44, 0.08]} />
+              <meshStandardMaterial
+                color="#53C7EC"
+                roughness={0.15}
+                metalness={0.2}
+              />
+            </mesh>
+            {/* Front Bumper & Chrome Grille (-Z) */}
+            <mesh position={[0, 0.48, -1.35]} castShadow={castShadow}>
+              <boxGeometry args={[1.76, 0.22, 0.22]} />
+              <meshStandardMaterial color="#FFF9E8" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.72, -1.26]}>
+              <boxGeometry args={[0.72, 0.24, 0.08]} />
+              <meshStandardMaterial color="#20252B" roughness={0.6} />
+            </mesh>
+            {/* Open Rear Cargo Bed (+Z) */}
+            <mesh position={[0, 0.66, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[1.68, 0.22, 1.4]} />
+              <meshStandardMaterial color={paintColor} roughness={0.5} />
+            </mesh>
+            <mesh position={[-0.78, 0.92, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[0.12, 0.42, 1.38]} />
+              <meshStandardMaterial color="#C88A4B" roughness={0.8} />
+            </mesh>
+            <mesh position={[0.78, 0.92, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[0.12, 0.42, 1.38]} />
+              <meshStandardMaterial color="#C88A4B" roughness={0.8} />
+            </mesh>
+            <mesh position={[0, 0.92, 1.42]} castShadow={castShadow}>
+              <boxGeometry args={[1.64, 0.36, 0.12]} />
+              <meshStandardMaterial color="#C88A4B" roughness={0.8} />
+            </mesh>
+          </group>
+        )}
+
+        {/* --- 2. JUNGLE BUGGY (Chunky Open Roll-Cage Off-Roader) --- */}
+        {vehicleId === 'jungle_buggy' && (
+          <group>
+            {/* Hood & Tapered Nose (-Z) */}
+            <mesh position={[0, 0.72, -0.78]} castShadow={castShadow}>
+              <boxGeometry args={[1.48, 0.44, 1.15]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            {/* Front Bull-Bar (-Z) */}
+            <mesh position={[0, 0.62, -1.42]} castShadow={castShadow}>
+              <boxGeometry args={[1.54, 0.2, 0.2]} />
+              <meshStandardMaterial color="#20252B" roughness={0.6} />
+            </mesh>
+            {/* Side Tubs */}
+            <mesh position={[-0.68, 0.66, 0.0]} castShadow={castShadow}>
+              <boxGeometry args={[0.24, 0.38, 1.6]} />
+              <meshStandardMaterial color={paintColor} roughness={0.5} />
+            </mesh>
+            <mesh position={[0.68, 0.66, 0.0]} castShadow={castShadow}>
+              <boxGeometry args={[0.24, 0.38, 1.6]} />
+              <meshStandardMaterial color={paintColor} roughness={0.5} />
+            </mesh>
+            {/* Roll Cage Bars */}
+            {[-0.58, 0.58].map((rx, i) => (
+              <group key={i}>
+                <mesh
+                  position={[rx, 1.24, -0.35]}
+                  rotation={[0.35, 0, 0]}
+                  castShadow={castShadow}>
+                  <cylinderGeometry args={[0.055, 0.055, 0.95, 8]} />
+                  <meshStandardMaterial color="#FFD43B" roughness={0.4} />
+                </mesh>
+                <mesh
+                  position={[rx, 1.24, 0.45]}
+                  rotation={[-0.25, 0, 0]}
+                  castShadow={castShadow}>
+                  <cylinderGeometry args={[0.055, 0.055, 0.95, 8]} />
+                  <meshStandardMaterial color="#FFD43B" roughness={0.4} />
+                </mesh>
+                <mesh
+                  position={[rx, 1.6, 0.05]}
+                  rotation={[Math.PI / 2, 0, 0]}
+                  castShadow={castShadow}>
+                  <cylinderGeometry args={[0.055, 0.055, 0.85, 8]} />
+                  <meshStandardMaterial color="#FFD43B" roughness={0.4} />
+                </mesh>
+              </group>
+            ))}
+            <mesh
+              position={[0, 1.6, -0.3]}
+              rotation={[0, 0, Math.PI / 2]}
+              castShadow={castShadow}>
+              <cylinderGeometry args={[0.055, 0.055, 1.22, 8]} />
+              <meshStandardMaterial color="#FFD43B" roughness={0.4} />
+            </mesh>
+            {/* Rear Cargo Basket (+Z) */}
+            <mesh position={[0, 0.68, 0.85]} castShadow={castShadow}>
+              <boxGeometry args={[1.54, 0.2, 1.25]} />
+              <meshStandardMaterial color={paintColor} roughness={0.5} />
+            </mesh>
+            {/* Spare Tire on Back (+Z) */}
+            <mesh
+              position={[0, 0.85, 1.54]}
+              rotation={[Math.PI / 2, 0, 0]}
+              castShadow={castShadow}>
+              <cylinderGeometry args={[0.34, 0.34, 0.22, 12]} />
+              <meshStandardMaterial color="#20252B" roughness={0.85} />
+            </mesh>
+          </group>
+        )}
+
+        {/* --- 3. TURBO TUK (Cartoon 3-Wheeled Cargo Trike) --- */}
+        {vehicleId === 'turbo_tuk' && (
+          <group>
+            {/* Rounded Front Shield & Fork (-Z) */}
+            <mesh position={[0, 0.85, -0.92]} castShadow={castShadow}>
+              <cylinderGeometry args={[0.58, 0.72, 0.86, 12]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            {/* Front Fender */}
+            <mesh position={[0, 0.56, -1.16]} castShadow={castShadow}>
+              <boxGeometry args={[0.48, 0.16, 0.68]} />
+              <meshStandardMaterial color="#FFF9E8" roughness={0.5} />
+            </mesh>
+            {/* Striped Canopy Roof */}
+            <mesh position={[0, 1.66, -0.15]} castShadow={castShadow}>
+              <boxGeometry args={[1.48, 0.16, 1.45]} />
+              <meshStandardMaterial color="#FFF9E8" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 1.72, -0.15]}>
+              <boxGeometry args={[0.55, 0.12, 1.47]} />
+              <meshStandardMaterial color={paintColor} roughness={0.6} />
+            </mesh>
+            {/* Canopy Poles */}
+            {[
+              [-0.64, -0.78],
+              [0.64, -0.78],
+              [-0.64, 0.45],
+              [0.64, 0.45],
+            ].map(([px, pz], idx) => (
+              <mesh key={idx} position={[px, 1.24, pz]} castShadow={castShadow}>
+                <cylinderGeometry args={[0.04, 0.04, 0.85, 8]} />
+                <meshStandardMaterial color="#20252B" roughness={0.6} />
+              </mesh>
+            ))}
+            {/* Rear Cargo Deck (+Z) */}
+            <mesh position={[0, 0.64, 0.8]} castShadow={castShadow}>
+              <boxGeometry args={[1.52, 0.18, 1.22]} />
+              <meshStandardMaterial color={paintColor} roughness={0.5} />
+            </mesh>
+            <mesh position={[-0.7, 0.88, 0.8]} castShadow={castShadow}>
+              <boxGeometry args={[0.1, 0.34, 1.18]} />
+              <meshStandardMaterial color="#FFD43B" roughness={0.6} />
+            </mesh>
+            <mesh position={[0.7, 0.88, 0.8]} castShadow={castShadow}>
+              <boxGeometry args={[0.1, 0.34, 1.18]} />
+              <meshStandardMaterial color="#FFD43B" roughness={0.6} />
+            </mesh>
+          </group>
+        )}
+
+        {/* --- 4. COCONUT CRUISER (Mini Tropical Pickup) --- */}
+        {vehicleId === 'coconut_cruiser' && (
+          <group>
+            {/* Hood & Cab (-Z) */}
+            <mesh position={[0, 0.72, -0.88]} castShadow={castShadow}>
+              <boxGeometry args={[1.64, 0.56, 0.96]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            <mesh position={[0, 1.14, -0.32]} castShadow={castShadow}>
+              <boxGeometry args={[1.56, 0.68, 0.82]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            {/* Cab Roof Cap */}
+            <mesh position={[0, 1.52, -0.32]} castShadow={castShadow}>
+              <boxGeometry args={[1.46, 0.14, 0.84]} />
+              <meshStandardMaterial color="#FFF9E8" roughness={0.45} />
+            </mesh>
+            {/* Windshield */}
+            <mesh position={[0, 1.2, -0.74]}>
+              <boxGeometry args={[1.34, 0.4, 0.08]} />
+              <meshStandardMaterial color="#53C7EC" roughness={0.15} />
+            </mesh>
+            {/* Pickup Bed (+Z) */}
+            <mesh position={[0, 0.66, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[1.66, 0.2, 1.38]} />
+              <meshStandardMaterial color={paintColor} roughness={0.45} />
+            </mesh>
+            <mesh position={[-0.76, 0.92, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[0.14, 0.42, 1.36]} />
+              <meshStandardMaterial color="#F4D58D" roughness={0.7} />
+            </mesh>
+            <mesh position={[0.76, 0.92, 0.78]} castShadow={castShadow}>
+              <boxGeometry args={[0.14, 0.42, 1.36]} />
+              <meshStandardMaterial color="#F4D58D" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.92, 1.4]} castShadow={castShadow}>
+              <boxGeometry args={[1.62, 0.4, 0.14]} />
+              <meshStandardMaterial color="#F4D58D" roughness={0.7} />
+            </mesh>
+          </group>
+        )}
+
+        {/* Shared Recognizable Headlights (-Z) */}
+        {[-0.52, 0.52].map((hx, idx) => (
+          <mesh key={idx} position={[hx, 0.72, -1.36]}>
+            <cylinderGeometry args={[0.13, 0.13, 0.1, 12]} />
+            <meshStandardMaterial
+              color="#FFF9E8"
+              emissive="#FFD43B"
+              emissiveIntensity={0.6}
+            />
+          </mesh>
+        ))}
+
+        {/* Shared Tail Lights & Exhaust (+Z) */}
+        {[-0.58, 0.58].map((tx, idx) => (
+          <mesh key={idx} position={[tx, 0.66, 1.46]}>
+            <boxGeometry args={[0.24, 0.14, 0.08]} />
+            <meshStandardMaterial
+              color="#F45B48"
+              emissive="#F45B48"
+              emissiveIntensity={0.5}
+            />
+          </mesh>
+        ))}
+        <mesh
+          ref={exhaustRef}
+          position={[-0.45, 0.4, 1.48]}
+          rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.08, 0.1, 0.28, 8]} />
+          <meshStandardMaterial color="#4B5563" metalness={0.5} roughness={0.5} />
+        </mesh>
+
+        {/* Steering Wheel inside Cab */}
+        <mesh
+          position={[0, spec.seatPos[1] + 0.46, spec.seatPos[2] - 0.34]}
+          rotation={[0.6, 0, 0]}>
+          <torusGeometry args={[0.16, 0.03, 6, 14]} />
+          <meshStandardMaterial color="#20252B" roughness={0.6} />
+        </mesh>
+
+        {/* Visible Monkey Driver */}
+        {!hideDriver && (
+          <group position={spec.seatPos}>
+            <MonkeyDriver
+              monkeyId={monkeyId}
+              pose={animRef?.current?.pose ?? 'driving'}
+              animationRef={animRef}
+              seated
+              steerAngle={animRef?.current?.steerAngle ?? 0}
+              scale={0.86}
+              castShadow={castShadow}
+            />
+          </group>
+        )}
+
+        {/* Visible Stacked Banana Crates in Cargo Bed (0..5) */}
+        <group ref={cargoGroupRef} position={spec.cargoPos}>
+          {Array.from({length: clampedCargo}, (_, i) => {
+            const off = CARGO_OFFSETS[i];
+            return (
+              <group key={i} position={off} rotation={[0, (i % 2) * 0.2 - 0.1, 0]}>
+                <BananaCrateModel scale={0.9} castShadow={castShadow} />
+              </group>
+            );
+          })}
+        </group>
+      </group>
+    </group>
+  );
+}

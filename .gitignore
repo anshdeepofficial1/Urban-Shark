@@ -1,7 +1,4 @@
-app/
-upstream/
-*.apk
-*.jks
-key.properties
-.dart_tool/
-build/
+node_modules/
+dist/
+.env*
+.DS_Store

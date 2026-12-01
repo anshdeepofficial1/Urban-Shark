@@ -1,0 +1,9 @@
+{
+  "name": "Banana Bandits: Island Rush",
+  "short_name": "Banana Bandits",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#20252b",
+  "theme_color": "#20252b"
+}
