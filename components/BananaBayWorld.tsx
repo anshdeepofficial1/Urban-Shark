@@ -623,6 +623,8 @@ function TropicalBuilding({
           <mesh position={[0,0,.11]}><boxGeometry args={[.07,1.2,.05]}/><meshStandardMaterial color={trim}/></mesh>
         </group>)}
       </group>)}
+      {/* Striped shop awnings and planter boxes */}
+      {b.style==='city_shop' && <group position={[0,2.65,-b.d*.5-.68]} rotation={[.28,0,0]}>{Array.from({length:7},(_,i)=><mesh key={i} position={[(i-3)*b.w*.12,0,0]}><boxGeometry args={[b.w*.12,.18,1.38]}/><meshStandardMaterial color={i%2?trim:b.roofColor} roughness={.8}/></mesh>)}</group>}
       {/* Front Awning */}
       <mesh
         position={[0, 2.55, -b.d * 0.5 - 0.65]}
@@ -685,6 +687,40 @@ function ScenicInstances({high}:{high:boolean}) {
   return <group><instancedMesh ref={bush} args={[undefined,undefined,data.plants.length]} receiveShadow><icosahedronGeometry args={[1,1]}/><meshStandardMaterial roughness={.9} flatShading/></instancedMesh>
   <instancedMesh ref={trunk} args={[undefined,undefined,data.trees.length]}><cylinderGeometry args={[.6,1,1,7]}/><meshStandardMaterial roughness={.95}/></instancedMesh>
   <instancedMesh ref={crown} args={[undefined,undefined,data.trees.length]}><icosahedronGeometry args={[1,1]}/><meshStandardMaterial roughness={.9} flatShading/></instancedMesh></group>;
+}
+
+
+// Distinct skyline silhouettes and animated landmarks identify the new destinations.
+function IslandLandmarks({high}:{high:boolean}){
+  const rotor=useRef<THREE.Group>(null),beacon=useRef<THREE.Group>(null),crane=useRef<THREE.Group>(null);
+  useFrame(({clock})=>{const t=clock.getElapsedTime();if(rotor.current)rotor.current.rotation.z=t*.8;if(beacon.current)beacon.current.rotation.y=t*1.4;if(crane.current)crane.current.rotation.y=Math.sin(t*.35)*.22;});
+  return <group>
+    <group position={[12+39,getTerrainHeight(51,238),238]}>
+      <mesh position={[0,5,0]} castShadow={high}><cylinderGeometry args={[1.8,3,10,18]}/><meshStandardMaterial color="#fff3dc" roughness={.85}/></mesh>
+      {[2,6].map(y=><mesh key={y} position={[0,y,0]}><cylinderGeometry args={[2.6-y*.1,2.8-y*.1,1.7,18]}/><meshStandardMaterial color="#eb6753"/></mesh>)}
+      <mesh position={[0,10.6,0]}><cylinderGeometry args={[2.2,2.2,.75,18]}/><meshStandardMaterial color="#334754"/></mesh>
+      <mesh position={[0,11.6,0]}><cylinderGeometry args={[1.45,1.45,1.6,12]}/><meshStandardMaterial color="#ffe3a0" emissive="#ffc36e" emissiveIntensity={.65}/></mesh>
+      <mesh position={[0,13.15,0]}><coneGeometry args={[2.1,1.8,18]}/><meshStandardMaterial color="#d75348"/></mesh>
+      <group ref={beacon} position={[0,11.6,0]}><mesh position={[0,0,1.4]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.68,.68,.1,16]}/><meshStandardMaterial color="#fff6ca" emissive="#ffeab0" emissiveIntensity={1.6}/></mesh></group>
+    </group>
+    <group position={[40,getTerrainHeight(40,-238),-238]}>
+      <mesh position={[0,4,0]} castShadow={high}><cylinderGeometry args={[1.4,2.2,8,12]}/><meshStandardMaterial color="#f5e9cb"/></mesh>
+      <mesh position={[0,8.5,0]}><coneGeometry args={[2,1.8,12]}/><meshStandardMaterial color="#537f9b"/></mesh>
+      <group ref={rotor} position={[0,7.6,1.5]}>{[0,1,2,3].map(i=><group key={i} rotation={[0,0,i*Math.PI/2]}><mesh position={[0,2.4,0]}><boxGeometry args={[.3,4.8,.24]}/><meshStandardMaterial color="#68533e"/></mesh><mesh position={[.52,3.1,0]}><boxGeometry args={[1,2.9,.15]}/><meshStandardMaterial color="#fff6e7"/></mesh></group>)}<mesh><sphereGeometry args={[.52,12,8]}/><meshStandardMaterial color="#d9a053"/></mesh></group>
+    </group>
+    <group position={[-232,getTerrainHeight(-232,20),20]}>
+      <mesh position={[0,.5,0]}><boxGeometry args={[5,1,5]}/><meshStandardMaterial color="#3c5965"/></mesh>
+      <mesh position={[0,5.5,0]} castShadow={high}><boxGeometry args={[1.5,10,1.5]}/><meshStandardMaterial color="#e5aa32"/></mesh>
+      <group ref={crane} position={[0,10.5,0]}><mesh position={[3,0,0]}><boxGeometry args={[13,1.1,1.2]}/><meshStandardMaterial color="#e5aa32"/></mesh><mesh position={[-3,0,0]}><boxGeometry args={[3,1.8,1.6]}/><meshStandardMaterial color="#3c5965"/></mesh><mesh position={[8,-3,0]}><cylinderGeometry args={[.05,.05,6,6]}/><meshStandardMaterial color="#38434c"/></mesh><mesh position={[8,-6.1,0]}><boxGeometry args={[2.1,1.3,1.8]}/><meshStandardMaterial color="#a85b47"/></mesh></group>
+      {[-1,1].map(d=><mesh key={d} position={[d*3,1,3]}><boxGeometry args={[2.6,2,4.2]}/><meshStandardMaterial color={d===1?"#d47556":"#4d9b9e"}/></mesh>)}
+    </group>
+  </group>
+}
+function ArchipelagoStreetProps({high}:{high:boolean}){
+  const points=useMemo(()=>{const p:{x:number;z:number;y:number}[]=[];for(const [cx,cz] of [[-232,-20],[0,-238],[12,238]])for(const ox of [-21,21])for(const oz of [-17,0,17]){const x=cx+ox,z=cz+oz;if(getNearestRoadInfo(x,z).dist<4)continue;if(BUILDINGS.some(b=>Math.hypot(b.x-x,b.z-z)<5))continue;p.push({x,z,y:getTerrainHeight(x,z)});}return p;},[]);
+  const poles=useRef<THREE.InstancedMesh>(null),lights=useRef<THREE.InstancedMesh>(null),bins=useRef<THREE.InstancedMesh>(null);
+  React.useLayoutEffect(()=>{const d=new THREE.Object3D();for(let i=0;i<points.length;i++){const p=points[i];for(const [ref,dx,y,scale] of [[poles,0,1.65,[.14,3.3,.14]],[lights,0,3.37,[.5,.25,.5]],[bins,1.3,.45,[.5,.9,.5]]] as const){d.position.set(p.x+dx,p.y+y,p.z);d.scale.set(...scale);d.updateMatrix();ref.current?.setMatrixAt(i,d.matrix);}}for(const ref of [poles,lights,bins])if(ref.current){ref.current.instanceMatrix.needsUpdate=true;ref.current.computeBoundingSphere();}},[points]);
+  return <group><instancedMesh ref={poles} args={[undefined,undefined,points.length]} castShadow={high}><boxGeometry/><meshStandardMaterial color="#465764"/></instancedMesh><instancedMesh ref={lights} args={[undefined,undefined,points.length]}><boxGeometry/><meshStandardMaterial color="#fff2c8" emissive="#ffdf98" emissiveIntensity={.25}/></instancedMesh><instancedMesh ref={bins} args={[undefined,undefined,points.length]}><boxGeometry/><meshStandardMaterial color="#4a8b75" roughness={.8}/></instancedMesh></group>
 }
 
 export function BananaBayWorld({
@@ -1182,6 +1218,7 @@ export function BananaBayWorld({
       ))}
 
       <ScenicInstances high={castShadow}/>
+      <IslandLandmarks high={castShadow}/><ArchipelagoStreetProps high={castShadow}/>
       {/* Jungle Shrubs & Ferns (Visual Depth) */}
       {JUNGLE_SHRUBS.map(([sx, sz, ss], si) => {
         const sy = getTerrainHeight(sx, sz);
