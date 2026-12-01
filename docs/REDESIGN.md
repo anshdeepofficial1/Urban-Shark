@@ -1,11 +1,16 @@
 # Material Expressive Nightly
+Design direction: an editorial, artwork-led streaming product with meaningful shape hierarchy, clear navigation, semantic color and purposeful motion. Uses Flutter's real Material 3 APIs, not invented Compose-only APIs. Existing service/data layers are integrated from a pinned upstream revision.
 
-Design direction: editorial streaming interface, purposeful shape variation, artwork-led spotlight, semantic light/dark colors, clear actions and accessible navigation. Use Flutter's stable Material 3 widgets rather than assuming Jetpack Compose API parity.
+## Implemented
+- Material theme tokens and new compact navigation.
+- New home masthead, featured carousel, content rail heading and media cards.
+- Discover header, manga masthead, offline library title and removal of hard-coded test download button.
+- Grouped settings sections and a new detail-tab selected surface.
+- Remove artificial player reaction counts: local reactions only.
+- Independent package ID and Nightly update repository; isolated build pipeline.
 
-## Coverage and verification
-- Implemented in this increment: theme system, mobile navigation shell, editorial spotlight and home media sections.
-- Next UI rewrites: home header and continue watching; browse, filters and results; detail/episode list; player and subtitles; library and downloads; manga and reader; all settings, pairing, onboarding, notifications and error states; tablet/desktop layouts.
-- Existing services and flows come from pinned upstream, not mocked data. Their availability and parity must be validated on-device.
-- Package ID separated; Firebase and push require Nightly registration. OAuth redirects and deep-link isolation need explicit verification.
-- Build gate: analyze, upstream tests and debug APK. Device gate: actual playback with authorized sources, pause/resume, downloads, subtitle/audio selection, account linking, pairing, storage, accessibility and navigation across window sizes.
-- No stable publication until all gates pass. No new sources or private credentials are introduced.
+## Not complete
+The above is an initial visual implementation, not feature parity certification or the full requested end-to-end redesign. Detailed player controls, settings subpages, reader, onboarding, details/episode layouts, library layouts, download queue, adaptive layouts and accessibility checks still require dedicated design and device QA. Auth callback scheme and Firebase/remote push registration require separate verification; no new credentials have been copied into this repository. Nightly must not be published as stable before tests pass.
+
+## Validation
+CI assembles against the immutable upstream revision, runs analyze and tests, and builds an installable debug APK if successful. Device tests must cover real authorized playback, pause/resume, audio/subtitles, downloads, history, sync, pairing, account flows, accessibility and responsive layout.

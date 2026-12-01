@@ -55,7 +55,7 @@ s = s[:start] + """    return PopScope(
     );""" + s[end:]
 # Remove unused private old mobile navigation widgets only if they form a contiguous block.
 a = s.index("class _SideNav")
-b = s.index("class _KeepAliveWrapper", a)
+b = s.index("void showExitConfirmationDialog", a)
 s = s[:a] + s[b:]
 # Remove obsolete compact scroll state and watcher.
 a = s.index("  bool _navigationCompact")
