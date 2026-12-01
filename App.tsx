@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
-  ISLAND_HALF_EXTENT,
+  ISLAND_HALF_EXTENT, OUTER_ISLANDS,
   ROAD_SEGMENTS,
   getIslandShoreRadius,
 } from './components/BananaBayMap';
@@ -145,8 +145,8 @@ function IslandMinimap({
     ctx.fillRect(0, 0, w, h);
 
     const toPx = (wx: number, wz: number) => ({
-      x: ((wx + 185) / 490) * w,
-      y: ((wz + 245) / 490) * h,
+      x: ((wx + ISLAND_HALF_EXTENT) / (2*ISLAND_HALF_EXTENT)) * w,
+      y: ((wz + ISLAND_HALF_EXTENT) / (2*ISLAND_HALF_EXTENT)) * h,
     });
 
     // Organic Island Coastline Silhouette
@@ -176,8 +176,8 @@ function IslandMinimap({
     ctx.fill();
 
     // Offshore Coral Key and its neighboring uninhabited sandbar.
-    for (const [x,z,r] of [[235,-30,49],[180,100,19]]) {
-      const c=toPx(x,z); ctx.beginPath(); ctx.arc(c.x,c.y,r*w/490,0,Math.PI*2);
+    for (const {x,z,r} of OUTER_ISLANDS) {
+      const c=toPx(x,z); ctx.beginPath(); ctx.arc(c.x,c.y,r*w/(2*ISLAND_HALF_EXTENT),0,Math.PI*2);
       ctx.fillStyle='#61b76b';ctx.fill();ctx.strokeStyle='#f4d58d';ctx.lineWidth=2;ctx.stroke();
     }
     // Connected Roads (Asphalt vs Dirt Shortcuts)
@@ -195,7 +195,7 @@ function IslandMinimap({
     }
 
     if (!compact) {ctx.font='bold 7px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff9e8';ctx.strokeStyle='#203a37';ctx.lineWidth=2;
-      for(const [label,x,z] of [['NORTH TOWN',0,-115],['BANANA CITY',-20,75],['JUNGLE',0,6],['CORAL KEY',235,-12]] as const){const a=toPx(x,z);ctx.strokeText(label,a.x,a.y);ctx.fillText(label,a.x,a.y);}
+      for(const [label,x,z] of [['NORTH TOWN',0,-115],['BANANA CITY',-20,75],['JUNGLE',0,6],['CORAL KEY',235,-12],['MANGO PORT',-232,-4],['CLOUDTOP',0,-222],['SUNSET',12,254]] as const){const a=toPx(x,z);ctx.strokeText(label,a.x,a.y);ctx.fillText(label,a.x,a.y);}
       ctx.fillText('N ↑',w-15,12);}
     // All 4 Delivery Bases
     PLAYER_BASE_SLOTS.forEach((slot, idx) => {

@@ -116,7 +116,7 @@ export interface BridgeDef {
 }
 
 export const ISLAND_HALF_EXTENT = 330;
-export const OUTER_ISLANDS = [{x:235,z:-30,r:49},{x:180,z:100,r:19}] as const;
+export const OUTER_ISLANDS = [{x:235,z:-30,r:49},{x:180,z:100,r:19},{x:-232,z:-20,r:58},{x:0,z:-238,r:60},{x:12,z:238,r:58}] as const;
 export const WATER_LEVEL = -0.85;
 
 /**
@@ -166,6 +166,33 @@ const RAW_NAV_POINTS: readonly {x: number; z: number}[] = [
   {x:12,z:120}, {x:-40,z:110}, {x:-95,z:76}, {x:-108,z:35}, {x:-106,z:-20},
   {x:206,z:-30}, {x:235,z:-30}, {x:258,z:-30}, {x:235,z:-55}, {x:235,z:-7},
   {x:-40,z:-90}, {x:0,z:-90}, {x:40,z:-90},
+{x:-201,z:-20},
+{x:-232,z:-20},
+{x:-258,z:-44},
+{x:-232,z:-44},
+{x:-206,z:-44},
+{x:-206,z:4},
+{x:-232,z:4},
+{x:-258,z:4},
+{x:-258,z:-20},
+{x:0,z:-204},
+{x:0,z:-238},
+{x:-26,z:-262},
+{x:0,z:-262},
+{x:26,z:-262},
+{x:26,z:-214},
+{x:0,z:-214},
+{x:-26,z:-214},
+{x:-26,z:-238},
+{x:12,z:204},
+{x:12,z:238},
+{x:-14,z:214},
+{x:12,z:214},
+{x:38,z:214},
+{x:38,z:262},
+{x:12,z:262},
+{x:-14,z:262},
+{x:-14,z:238},
 ];
 
 // [nodeA, nodeB, kind, width]
@@ -225,6 +252,42 @@ const RAW_ROAD_LINKS: readonly [number, number, 'asphalt' | 'dirt', number][] = 
   [16,48,'asphalt',7],[48,29,'asphalt',7],[48,49,'asphalt',7],[49,30,'asphalt',7],[49,50,'asphalt',7],[50,31,'asphalt',7],[17,50,'asphalt',7],
   [21,34,'asphalt',8],[26,35,'asphalt',8],[25,36,'asphalt',8],[24,37,'asphalt',7],[1,39,'asphalt',7],[6,41,'asphalt',7],[8,42,'asphalt',7],
   [34,43,'asphalt',8],[43,44,'asphalt',8],[44,45,'asphalt',7],[44,46,'asphalt',7],[44,47,'asphalt',7],[45,46,'dirt',5],[45,47,'dirt',5],
+[42,51,'asphalt',8],
+[51,52,'asphalt',6.8],
+[52,54,'asphalt',6.8],
+[52,57,'asphalt',6.8],
+[52,59,'asphalt',6.8],
+[53,54,'asphalt',6.8],
+[54,55,'asphalt',6.8],
+[55,56,'asphalt',6.8],
+[56,57,'asphalt',6.8],
+[57,58,'asphalt',6.8],
+[58,59,'asphalt',6.8],
+[59,53,'asphalt',6.8],
+[30,60,'asphalt',8],
+[60,61,'asphalt',6.8],
+[61,63,'asphalt',6.8],
+[61,66,'asphalt',6.8],
+[61,68,'asphalt',6.8],
+[62,63,'asphalt',6.8],
+[63,64,'asphalt',6.8],
+[64,65,'asphalt',6.8],
+[65,66,'asphalt',6.8],
+[66,67,'asphalt',6.8],
+[67,68,'asphalt',6.8],
+[68,62,'asphalt',6.8],
+[38,69,'asphalt',8],
+[69,70,'asphalt',6.8],
+[70,72,'asphalt',6.8],
+[70,75,'asphalt',6.8],
+[70,77,'asphalt',6.8],
+[71,72,'asphalt',6.8],
+[72,73,'asphalt',6.8],
+[73,74,'asphalt',6.8],
+[74,75,'asphalt',6.8],
+[75,76,'asphalt',6.8],
+[76,77,'asphalt',6.8],
+[77,71,'asphalt',6.8],
 ];
 
 export const ROAD_SEGMENTS: readonly RoadSegmentDef[] = RAW_ROAD_LINKS.map(
@@ -328,6 +391,9 @@ export function findNextGraphPoint(
 
 /** Wooden Bridges across the Jungle Lagoon Channel & Harbor Canal */
 export const BRIDGES: readonly BridgeDef[] = [
+{id:'bridge-mango-port',x:-153.5,z:-20,rotY:-1.5707963267948966,width:9,length:99,deckY:.85},
+{id:'bridge-cloudtop',x:0,z:-161,rotY:3.141592653589793,width:9,length:90,deckY:.85},
+{id:'bridge-sunset',x:12,z:162,rotY:0,width:9,length:88,deckY:.85},
   {id:'bridge-coral-key',x:166,z:-30,rotY:Math.PI/2,width:9,length:84,deckY:0.63},
   {
     id: 'bridge-jungle-west',
@@ -404,6 +470,30 @@ export const PEEL_SPOTS: readonly PeelSpotDef[] = [
 ];
 
 export const CRATE_SPAWN_POINTS: readonly {x: number; z: number; zone: string}[] = [
+{...RAW_NAV_POINTS[52],zone:'mango-port'},
+{...RAW_NAV_POINTS[53],zone:'mango-port'},
+{...RAW_NAV_POINTS[54],zone:'mango-port'},
+{...RAW_NAV_POINTS[55],zone:'mango-port'},
+{...RAW_NAV_POINTS[56],zone:'mango-port'},
+{...RAW_NAV_POINTS[57],zone:'mango-port'},
+{...RAW_NAV_POINTS[58],zone:'mango-port'},
+{...RAW_NAV_POINTS[59],zone:'mango-port'},
+{...RAW_NAV_POINTS[61],zone:'cloudtop'},
+{...RAW_NAV_POINTS[62],zone:'cloudtop'},
+{...RAW_NAV_POINTS[63],zone:'cloudtop'},
+{...RAW_NAV_POINTS[64],zone:'cloudtop'},
+{...RAW_NAV_POINTS[65],zone:'cloudtop'},
+{...RAW_NAV_POINTS[66],zone:'cloudtop'},
+{...RAW_NAV_POINTS[67],zone:'cloudtop'},
+{...RAW_NAV_POINTS[68],zone:'cloudtop'},
+{...RAW_NAV_POINTS[70],zone:'sunset'},
+{...RAW_NAV_POINTS[71],zone:'sunset'},
+{...RAW_NAV_POINTS[72],zone:'sunset'},
+{...RAW_NAV_POINTS[73],zone:'sunset'},
+{...RAW_NAV_POINTS[74],zone:'sunset'},
+{...RAW_NAV_POINTS[75],zone:'sunset'},
+{...RAW_NAV_POINTS[76],zone:'sunset'},
+{...RAW_NAV_POINTS[77],zone:'sunset'},
   // Banana Bay City & Market
   {x: -18, z: 42, zone: 'city'},
   {x: -32, z: 42, zone: 'city'},
@@ -448,6 +538,30 @@ export const RECOVERY_WAYPOINTS: readonly RoadNode[] = RAW_NAV_POINTS.map(
 );
 
 export const BUILDINGS: readonly BuildingDef[] = [
+{id:'mango-port-0',x:-244,z:-32,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#eea55d',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_shop'},
+{id:'mango-port-1',x:-220,z:-32,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#fff1c5',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'mango-port-2',x:-267,z:-32,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#a8e1ca',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_house'},
+{id:'mango-port-3',x:-197,z:-32,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#f9c57e',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_shop'},
+{id:'mango-port-4',x:-244,z:-8,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#83cbe2',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_house'},
+{id:'mango-port-5',x:-220,z:-8,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#ed91a6',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'mango-port-6',x:-267,z:-8,rotY:0,w:8,h:7.5,d:6,wallColor:'#eea55d',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_shop'},
+{id:'mango-port-7',x:-197,z:-8,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#fff1c5',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_house'},
+{id:'cloudtop-0',x:-12,z:-250,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#fff1c5',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_shop'},
+{id:'cloudtop-1',x:12,z:-250,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#a8e1ca',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'cloudtop-2',x:-35,z:-250,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#f9c57e',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_house'},
+{id:'cloudtop-3',x:35,z:-250,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#83cbe2',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_shop'},
+{id:'cloudtop-4',x:-12,z:-226,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#ed91a6',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_house'},
+{id:'cloudtop-5',x:12,z:-226,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#eea55d',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'cloudtop-6',x:-35,z:-226,rotY:0,w:8,h:7.5,d:6,wallColor:'#fff1c5',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_shop'},
+{id:'cloudtop-7',x:35,z:-226,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#a8e1ca',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_house'},
+{id:'sunset-0',x:0,z:226,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#a8e1ca',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_shop'},
+{id:'sunset-1',x:24,z:226,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#f9c57e',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'sunset-2',x:-23,z:226,rotY:3.141592653589793,w:6.5,h:4.8,d:6,wallColor:'#83cbe2',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_house'},
+{id:'sunset-3',x:47,z:226,rotY:3.141592653589793,w:8,h:7.5,d:6,wallColor:'#ed91a6',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_shop'},
+{id:'sunset-4',x:0,z:250,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#eea55d',roofColor:'#df6659',trimColor:'#fff9e8',style:'city_house'},
+{id:'sunset-5',x:24,z:250,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#fff1c5',roofColor:'#315e75',trimColor:'#fff9e8',style:'city_house'},
+{id:'sunset-6',x:-23,z:250,rotY:0,w:8,h:7.5,d:6,wallColor:'#a8e1ca',roofColor:'#ecad43',trimColor:'#fff9e8',style:'city_shop'},
+{id:'sunset-7',x:47,z:250,rotY:0,w:6.5,h:4.8,d:6,wallColor:'#f9c57e',roofColor:'#567d58',trimColor:'#fff9e8',style:'city_house'},
   ...Array.from({length:12},(_,i):BuildingDef=>({id:`north-town-${i}`,x:-31+(i%6)*12,z:i<6?-103:-77,rotY:i<6?Math.PI:0,w:7.5,d:7,h:4.5+(i%4)*1.3,wallColor:['#f9d9a0','#f2a58b','#8ccbd2','#fff1cd'][i%4],roofColor:['#a54b43','#377e87','#4b687c'][i%3],style:i%3===0?'city_shop':'city_house'})),
   ...Array.from({length:6},(_,i):BuildingDef=>({id:`coral-village-${i}`,x:219+(i%3)*13,z:i<3?-42:-18,rotY:i<3?Math.PI:0,w:7,d:7,h:4.5+i%3,wallColor:['#f5c879','#f9e1c1','#77c6bd'][i%3],roofColor:'#c15e47',style:'city_house'})),
   // --- BANANA BAY CITY ---
@@ -648,6 +762,54 @@ export const BUILDINGS: readonly BuildingDef[] = [
 ];
 
 export const TREES: readonly TreeDef[] = [
+{id:'mango-port-tree-0',x:-188.00,z:-20.00,scale:1.10,lean:.12,rotY:0.000,kind:'palm'},
+{id:'mango-port-tree-1',x:-191.35,z:-3.16,scale:1.27,lean:.12,rotY:0.393,kind:'palm'},
+{id:'mango-port-tree-2',x:-200.89,z:11.11,scale:1.44,lean:.12,rotY:0.785,kind:'palm'},
+{id:'mango-port-tree-3',x:-215.16,z:20.65,scale:1.61,lean:.12,rotY:1.178,kind:'palm'},
+{id:'mango-port-tree-4',x:-232.00,z:24.00,scale:1.10,lean:.12,rotY:1.571,kind:'palm'},
+{id:'mango-port-tree-5',x:-248.84,z:20.65,scale:1.27,lean:.12,rotY:1.963,kind:'palm'},
+{id:'mango-port-tree-6',x:-263.11,z:11.11,scale:1.44,lean:.12,rotY:2.356,kind:'palm'},
+{id:'mango-port-tree-7',x:-272.65,z:-3.16,scale:1.61,lean:.12,rotY:2.749,kind:'palm'},
+{id:'mango-port-tree-8',x:-276.00,z:-20.00,scale:1.10,lean:.12,rotY:3.142,kind:'palm'},
+{id:'mango-port-tree-9',x:-272.65,z:-36.84,scale:1.27,lean:.12,rotY:3.534,kind:'palm'},
+{id:'mango-port-tree-10',x:-263.11,z:-51.11,scale:1.44,lean:.12,rotY:3.927,kind:'palm'},
+{id:'mango-port-tree-11',x:-248.84,z:-60.65,scale:1.61,lean:.12,rotY:4.320,kind:'palm'},
+{id:'mango-port-tree-12',x:-232.00,z:-64.00,scale:1.10,lean:.12,rotY:4.712,kind:'palm'},
+{id:'mango-port-tree-13',x:-215.16,z:-60.65,scale:1.27,lean:.12,rotY:5.105,kind:'palm'},
+{id:'mango-port-tree-14',x:-200.89,z:-51.11,scale:1.44,lean:.12,rotY:5.498,kind:'palm'},
+{id:'mango-port-tree-15',x:-191.35,z:-36.84,scale:1.61,lean:.12,rotY:5.890,kind:'palm'},
+{id:'cloudtop-tree-0',x:44.00,z:-238.00,scale:1.10,lean:.12,rotY:0.000,kind:'jungle'},
+{id:'cloudtop-tree-1',x:40.65,z:-221.16,scale:1.27,lean:.12,rotY:0.393,kind:'palm'},
+{id:'cloudtop-tree-2',x:31.11,z:-206.89,scale:1.44,lean:.12,rotY:0.785,kind:'jungle'},
+{id:'cloudtop-tree-3',x:16.84,z:-197.35,scale:1.61,lean:.12,rotY:1.178,kind:'palm'},
+{id:'cloudtop-tree-4',x:0.00,z:-194.00,scale:1.10,lean:.12,rotY:1.571,kind:'jungle'},
+{id:'cloudtop-tree-5',x:-16.84,z:-197.35,scale:1.27,lean:.12,rotY:1.963,kind:'palm'},
+{id:'cloudtop-tree-6',x:-31.11,z:-206.89,scale:1.44,lean:.12,rotY:2.356,kind:'jungle'},
+{id:'cloudtop-tree-7',x:-40.65,z:-221.16,scale:1.61,lean:.12,rotY:2.749,kind:'palm'},
+{id:'cloudtop-tree-8',x:-44.00,z:-238.00,scale:1.10,lean:.12,rotY:3.142,kind:'jungle'},
+{id:'cloudtop-tree-9',x:-40.65,z:-254.84,scale:1.27,lean:.12,rotY:3.534,kind:'palm'},
+{id:'cloudtop-tree-10',x:-31.11,z:-269.11,scale:1.44,lean:.12,rotY:3.927,kind:'jungle'},
+{id:'cloudtop-tree-11',x:-16.84,z:-278.65,scale:1.61,lean:.12,rotY:4.320,kind:'palm'},
+{id:'cloudtop-tree-12',x:-0.00,z:-282.00,scale:1.10,lean:.12,rotY:4.712,kind:'jungle'},
+{id:'cloudtop-tree-13',x:16.84,z:-278.65,scale:1.27,lean:.12,rotY:5.105,kind:'palm'},
+{id:'cloudtop-tree-14',x:31.11,z:-269.11,scale:1.44,lean:.12,rotY:5.498,kind:'jungle'},
+{id:'cloudtop-tree-15',x:40.65,z:-254.84,scale:1.61,lean:.12,rotY:5.890,kind:'palm'},
+{id:'sunset-tree-0',x:56.00,z:238.00,scale:1.10,lean:.12,rotY:0.000,kind:'palm'},
+{id:'sunset-tree-1',x:52.65,z:254.84,scale:1.27,lean:.12,rotY:0.393,kind:'palm'},
+{id:'sunset-tree-2',x:43.11,z:269.11,scale:1.44,lean:.12,rotY:0.785,kind:'palm'},
+{id:'sunset-tree-3',x:28.84,z:278.65,scale:1.61,lean:.12,rotY:1.178,kind:'palm'},
+{id:'sunset-tree-4',x:12.00,z:282.00,scale:1.10,lean:.12,rotY:1.571,kind:'palm'},
+{id:'sunset-tree-5',x:-4.84,z:278.65,scale:1.27,lean:.12,rotY:1.963,kind:'palm'},
+{id:'sunset-tree-6',x:-19.11,z:269.11,scale:1.44,lean:.12,rotY:2.356,kind:'palm'},
+{id:'sunset-tree-7',x:-28.65,z:254.84,scale:1.61,lean:.12,rotY:2.749,kind:'palm'},
+{id:'sunset-tree-8',x:-32.00,z:238.00,scale:1.10,lean:.12,rotY:3.142,kind:'palm'},
+{id:'sunset-tree-9',x:-28.65,z:221.16,scale:1.27,lean:.12,rotY:3.534,kind:'palm'},
+{id:'sunset-tree-10',x:-19.11,z:206.89,scale:1.44,lean:.12,rotY:3.927,kind:'palm'},
+{id:'sunset-tree-11',x:-4.84,z:197.35,scale:1.61,lean:.12,rotY:4.320,kind:'palm'},
+{id:'sunset-tree-12',x:12.00,z:194.00,scale:1.10,lean:.12,rotY:4.712,kind:'palm'},
+{id:'sunset-tree-13',x:28.84,z:197.35,scale:1.27,lean:.12,rotY:5.105,kind:'palm'},
+{id:'sunset-tree-14',x:43.11,z:206.89,scale:1.44,lean:.12,rotY:5.498,kind:'palm'},
+{id:'sunset-tree-15',x:52.65,z:221.16,scale:1.61,lean:.12,rotY:5.890,kind:'palm'},
   // Coastal Palm Trees around beaches & city promenade
   {id: 'p1', x: -72, z: 54, scale: 1.25, lean: 0.14, rotY: 0.4, kind: 'palm'},
   {id: 'p2', x: -54, z: 86, scale: 1.15, lean: 0.16, rotY: 1.2, kind: 'palm'},
@@ -852,7 +1014,7 @@ export function getBridgeHeightAt(x: number, z: number): number | null {
     const lx = dx * cos - dz * sin;
     const lz = dx * sin + dz * cos;
     if (Math.abs(lx) <= b.width * 0.5 && Math.abs(lz) <= b.length * 0.52) {
-      const arch = b.id==='bridge-coral-key' ? 0 : Math.cos((lz / (b.length * 0.52)) * (Math.PI / 2)) * 0.42;
+      const arch = b.length>50 ? 0 : Math.cos((lz / (b.length * 0.52)) * (Math.PI / 2)) * 0.42;
       return b.deckY + arch;
     }
   }
@@ -922,7 +1084,10 @@ export function getSurfaceType(x: number, z: number): SurfaceType {
 }
 
 export function getRegionName(x: number, z: number): string {
-  if (x>202) return 'CORAL KEY VILLAGE';
+  if(Math.hypot(x-(-232),z-(-20))<67)return 'MANGO PORT';
+if(Math.hypot(x-(0),z-(-238))<69)return 'CLOUDTOP ISLAND';
+if(Math.hypot(x-(12),z-(238))<67)return 'SUNSET ISLAND';
+if (x>202) return 'CORAL KEY VILLAGE';
   if (x>130 && z<0) return 'CORAL CAUSEWAY';
   if (z<-84 && Math.abs(x)<58) return 'COCONUT TOWN';
   if (Math.hypot(x,z)>108) return 'COASTAL HIGHWAY';

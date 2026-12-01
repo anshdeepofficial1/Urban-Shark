@@ -155,7 +155,11 @@ function StylizedOcean() {
         float cove=(p.y+5.0)/26.0;
         r-=exp(-cove*cove)*max(0.0,-cos(a))*24.0;
         float main=length(p)-r*.96;
-        return min(main,min(length(p-vec2(235.0,-30.0))-49.0*.95,length(p-vec2(180.0,100.0))-19.0*.95));
+        float shore=min(main,min(length(p-vec2(235.0,-30.0))-49.0*.95,length(p-vec2(180.0,100.0))-19.0*.95));
+shore=min(shore,length(p-vec2(-232.0,-20.0))-58.0*.95);
+shore=min(shore,length(p-vec2(0.0,-238.0))-60.0*.95);
+shore=min(shore,length(p-vec2(12.0,238.0))-58.0*.95);
+return shore;
       }
       void main(){
         vec2 p=vWorld.xz;
@@ -660,14 +664,14 @@ function ScenicInstances({high}:{high:boolean}) {
     let seed=84721;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const plants: {x:number;y:number;z:number;s:number;rot:number;color:string}[]=[];
     const trees: typeof plants=[];
-    const max=high?760:350;
-    for(let i=0;i<max*4&&plants.length<max;i++){
-      const x=(random()-.5)*590,z=(random()-.5)*320;
+    const max=high?1150:450;
+    for(let i=0;i<max*8&&plants.length<max;i++){
+      const x=(random()-.5)*630,z=(random()-.5)*630;
       const y=getTerrainHeight(x,z);const road=getNearestRoadInfo(x,z);
       if(y<.17||road.dist<road.halfWidth+2.8||BUILDINGS.some(b=>Math.hypot(b.x-x,b.z-z)<Math.max(b.w,b.d)*.7+2))continue;
       if(TREES.some(t=>Math.hypot(t.x-x,t.z-z)<3))continue;
       const plant={x,y,z,s:.45+random()*1.1,rot:random()*Math.PI*2,color:['#327c46','#5da34b','#81b85d','#3a9a62','#d5b64e'][Math.floor(random()*5)]};plants.push(plant);
-      if(trees.length<(high?190:85)&&random()<.36&&road.dist>road.halfWidth+6)trees.push({...plant,s:1.2+random()*1.5});
+      if(trees.length<(high?280:100)&&random()<.36&&road.dist>road.halfWidth+6)trees.push({...plant,s:1.2+random()*1.5});
     }
     return {plants,trees};
   },[high]);
