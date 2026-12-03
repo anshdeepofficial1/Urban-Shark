@@ -2,6 +2,15 @@ package com.urbanshark.protection
 
 import android.os.Build
 import android.os.Bundle
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -21,8 +30,10 @@ import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
-        setContent { SharkTheme { ProtectionApp() } }
+        enableEdgeToEdge()
+        setContent { SharkTheme { AppEntry() } }
     }
 }
 @Composable private fun SharkTheme(content: @Composable () -> Unit) {
@@ -30,14 +41,40 @@ class MainActivity : ComponentActivity() {
     val context = LocalContext.current
     val colors = if (Build.VERSION.SDK_INT >= 31) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else if (dark) darkColorScheme(primary = Color(0xFFA9D2FF), onPrimary = Color(0xFF003354),
-        primaryContainer = Color(0xFF14466D), onPrimaryContainer = Color(0xFFD2E6FF))
-    else lightColorScheme(primary = Color(0xFF245F91), onPrimary = Color.White,
-        primaryContainer = Color(0xFFD2E6FF), onPrimaryContainer = Color(0xFF001D34))
+    } else if (dark) darkColorScheme(primary = Color(0xFFA9F3D2), onPrimary = Color(0xFF00382A),
+        primaryContainer = Color(0xFF19513E), onPrimaryContainer = Color(0xFFC7F5E2))
+    else lightColorScheme(primary = Color(0xFF206B53), onPrimary = Color.White,
+        primaryContainer = Color(0xFFC7F5E2), onPrimaryContainer = Color(0xFF002117))
     MaterialTheme(colorScheme = colors, shapes = Shapes(large = RoundedCornerShape(24.dp),
         extraLarge = RoundedCornerShape(32.dp)), content = content)
 }
-private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
+private val tabs = listOf("Home", "Apps", "Browser", "Settings")
+private val tabIcons = listOf(Icons.Outlined.Home, Icons.Outlined.Apps, Icons.Outlined.Language, Icons.Outlined.Settings)
+@Composable private fun AppEntry() {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("onboarding", android.content.Context.MODE_PRIVATE) }
+    var seen by remember { mutableStateOf(prefs.getBoolean("complete", false)) }
+    if (seen) ProtectionApp() else Scaffold { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Column(Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(28.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Image(painterResource(R.drawable.ic_shieldmark), contentDescription = null, modifier = Modifier.size(88.dp))
+                Text("Meet AdVanta", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text("A calmer way to browse.", style = MaterialTheme.typography.headlineSmall)
+                Text("Explore privacy controls without a VPN or modified app installations.")
+                Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("What is available", style = MaterialTheme.typography.titleLarge)
+                        Text("Protected browser and optional system Private DNS setup.")
+                        Text("Native Instagram and YouTube ad removal is not supported in this preview.")
+                    }
+                }
+                Button(onClick = { prefs.edit().putBoolean("complete", true).apply(); seen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Get started") }
+                Text("No account or payment required for this debug preview.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
 @Composable private fun ProtectionApp() {
     val ctx = LocalContext.current
     val store = remember { SettingsStore(ctx.applicationContext) }
@@ -50,19 +87,22 @@ private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
         Scaffold(bottomBar = {
             if (!wide) NavigationBar { tabs.forEachIndexed { i, label ->
                 NavigationBarItem(selected = i == tab, onClick = { tab = i },
-                    icon = { Text(listOf("◉", "▦", "◎", "≋")[i]) }, label = { Text(label) })
+                    icon = { Icon(tabIcons[i], contentDescription = null) }, label = { Text(label) })
             } }
         }) { padding ->
             Row(Modifier.fillMaxSize().padding(padding)) {
                 if (wide) NavigationRail { tabs.forEachIndexed { i, label ->
                     NavigationRailItem(selected = i == tab, onClick = { tab = i },
-                        icon = { Text(listOf("◉", "▦", "◎", "≋")[i]) }, label = { Text(label) })
+                        icon = { Icon(tabIcons[i], contentDescription = null) }, label = { Text(label) })
                 } }
                 if (tab == 2) Box(Modifier.weight(1f).fillMaxHeight().padding(top = 12.dp)) { ProtectedBrowser(settings) }
                 else Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        Text("Urban-Shark", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Image(painterResource(R.drawable.ic_shieldmark), contentDescription = null, modifier = Modifier.size(34.dp))
+                            Text("AdVanta", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        }
                         when(tab) {
                             0 -> Overview(settings, apps.count { it.support == NativeSupport.NOT_VERIFIED },
                                 { save(settings.copy(enabled = it)) }, { tab = 2 }, { apps = DeviceInspector.inspect(ctx); tab = 1 })
@@ -84,7 +124,7 @@ private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
         Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (settings.enabled) "Browser filtering enabled" else "Browser filtering paused",
                 style = MaterialTheme.typography.headlineMedium)
-            Text("Applies only to pages opened inside Urban-Shark. Official Android apps are unchanged.")
+            Text("Applies only to pages opened inside AdVanta. Official Android apps are unchanged.")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Filter web requests", Modifier.weight(1f)); Switch(checked = settings.enabled, onCheckedChange = toggle)
             }

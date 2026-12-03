@@ -1,4 +1,4 @@
-# Urban-Shark — Android protection
+# AdVanta — Android protection
 Native Android commercial product foundation. No open-source license is granted. The source is currently public at the owner's direction; never commit credentials, private signing keys, payment secrets, or proprietary third-party code.
 
 ## Scope
@@ -11,7 +11,7 @@ Native Android commercial product foundation. No open-source license is granted.
 - Controlled feed filtering: synthetic, explicitly labeled in-process fixture, not a third-party application test.
 
 ## Development
-JDK 17, Android SDK 35, Gradle 8.10.2. Import into Android Studio. When APK building is authorized, run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. No CI or deployment configured.
+JDK 17, Android SDK 35, Gradle 8.10.2. Import into Android Studio. For local debugging, run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. Debug CI builds an APK, runs tests and publishes an artifact with public signing certificate and checksum. AGP generates the debug keystore on the runner; the private key is never uploaded. Keys may differ between runs. No production signing or web deployment is configured.
 The Compose BOM and AGP are deliberately retained from the initial commit until a dependency compatibility audit. The UI follows https://github.com/asimawdah/material-expressive-skill using stable Material 3 components, semantic colors, adaptive content spacing, explicit states, large controls, and restrained hierarchy. This is not a claim that every newest Expressive API has been integrated.
 
 ## Release gate

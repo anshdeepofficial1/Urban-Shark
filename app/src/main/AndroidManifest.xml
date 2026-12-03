@@ -8,7 +8,7 @@
         <package android:name="com.reddit.frontpage"/>
         <package android:name="com.snapchat.android"/>
     </queries>
-    <application android:label="Urban-Shark" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <application android:label="@string/app_name" android:icon="@drawable/ic_shieldmark" android:roundIcon="@drawable/ic_shieldmark" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/Theme.AdVanta.Starting">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
