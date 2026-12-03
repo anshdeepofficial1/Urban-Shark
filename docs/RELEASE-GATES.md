@@ -9,3 +9,6 @@ No arbitrary JS interfaces, certificate bypass, file access, downloaded code, pr
 Use only the supplied Material 3 Expressive skill as design authority. Stable components are used intentionally. Validate theme contrast, TalkBack, text scaling, RTL, large screens, reduced motion, and exact dependency APIs before release. No visual or Android build audit has been run.
 ## Acceptance
 No claims of full blocking until supported applications pass reproducible real-device tests with real ads, official launch paths, update survival, and functional regression checks.
+
+## System Private DNS
+Verify on Android 9+ with active and inactive providers, no network, another VPN, invalid provider, settings return, refresh, and restoration of the prior DNS configuration. A connected hostname is not evidence of filtered advertisements. Test DNS-separated advertising and content delivered via the same host separately. No APK or device testing performed for this change.

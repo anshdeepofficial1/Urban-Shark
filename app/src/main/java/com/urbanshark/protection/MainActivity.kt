@@ -91,6 +91,7 @@ private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
             Button(onClick = browse, modifier = Modifier.fillMaxWidth()) { Text("Open protected browser") }
         }
     }
+    PrivateDnsSection()
     Text("Native app compatibility", style = MaterialTheme.typography.titleLarge)
     Text("$detected installed target apps detected · no native app protection verified")
     OutlinedButton(onClick = inspect, modifier = Modifier.fillMaxWidth()) { Text("Inspect installed apps") }
@@ -150,5 +151,5 @@ private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
     }) { Text("Run local diagnostics") }
     if (probe.isNotEmpty()) Text(probe)
     Text("Privacy", style = MaterialTheme.typography.titleLarge)
-    Text("No telemetry, remote logs, payment collection or VPN. Website traffic goes directly to the website from the browser.")
+    Text("No telemetry, remote logs, payment collection or VPN. Browser traffic goes to the website; system DNS queries go to the provider you select.")
 }
