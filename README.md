@@ -1,8 +1,17 @@
-# Urban-Shark — Android protection research
-Commercial product foundation; no open-source license is granted. Current milestone is a device compatibility diagnostic, not an operational system-wide ad blocker. No VPN, root, APK replacement, background service or payment collection. The public repository is not suitable for confidential code or signing keys. Android sandbox prevents ordinary apps from attaching to unrelated production processes. A controlled rule test does not establish cross-app protection.
+# Urban-Shark — Android protection
+Native Android commercial product foundation. No open-source license is granted. The source is currently public at the owner's direction; never commit credentials, private signing keys, payment secrets, or proprietary third-party code.
 
-## Build
-JDK 17, Android SDK 35, Gradle 8.10.2: `gradle :app:assembleDebug :app:testDebugUnitTest`. Import into Android Studio with these versions. No CI or deployment configured.
-## Next gate
-Test on an authorized controlled target on physical Android devices. Only enable protection for a version after reproducible end-to-end evidence. Do not charge for unverified functionality.
-UI design authority: https://github.com/asimawdah/material-expressive-skill (Material 3 Expressive).
+## Scope
+- Device and installed application version diagnostics: real Android package metadata.
+- Local rule engine: hostname suffix matching, exceptions, bounded rule parsing, persistent custom rules, starter advertising-domain rules.
+- Optional protected browser: HTTPS WebView resource filtering, session-only blocked-request count, explicit JavaScript control, no third-party cookies, no VPN.
+- Signed data-update and entitlement verification primitives: not wired to any live service; no production keys or payment collection.
+- Native Instagram, YouTube and other unrelated app processes: unsupported until a legitimate, verified integration exists. The Android sandbox is not bypassed. Official APKs and updates are untouched.
+- Controlled feed filtering: synthetic, explicitly labeled in-process fixture, not a third-party application test.
+
+## Development
+JDK 17, Android SDK 35, Gradle 8.10.2. Import into Android Studio. When APK building is authorized, run `gradle :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`. No CI or deployment configured.
+The Compose BOM and AGP are deliberately retained from the initial commit until a dependency compatibility audit. The UI follows https://github.com/asimawdah/material-expressive-skill using stable Material 3 components, semantic colors, adaptive content spacing, explicit states, large controls, and restrained hierarchy. This is not a claim that every newest Expressive API has been integrated.
+
+## Release gate
+See docs/RELEASE-GATES.md. Do not charge or market native-app blocking based on browser or controlled-fixture results.

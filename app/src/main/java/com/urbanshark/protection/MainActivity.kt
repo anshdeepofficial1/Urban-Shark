@@ -1,7 +1,5 @@
 package com.urbanshark.protection
 
-import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,92 +12,143 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
-data class AppInfo(val name: String, val id: String, val version: String?)
-private val targets = listOf("Instagram" to "com.instagram.android", "YouTube" to "com.google.android.youtube", "Facebook" to "com.facebook.katana", "Reddit" to "com.reddit.frontpage", "Snapchat" to "com.snapchat.android")
-private fun inspect(context: Context): List<AppInfo> = targets.map { (name, id) ->
-    val version = try {
-        @Suppress("DEPRECATION")
-        context.packageManager.getPackageInfo(id, 0).versionName ?: "Unknown version"
-    } catch (_: PackageManager.NameNotFoundException) { null } catch (_: SecurityException) { null }
-    AppInfo(name, id, version)
-}
-
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { SharkTheme { Dashboard() } }
+        setContent { SharkTheme { ProtectionApp() } }
     }
 }
 @Composable private fun SharkTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
+    val context = LocalContext.current
     val colors = if (Build.VERSION.SDK_INT >= 31) {
-        if (dark) dynamicDarkColorScheme(LocalContext.current) else dynamicLightColorScheme(LocalContext.current)
-    } else if (dark) darkColorScheme(primary = Color(0xFFA9D2FF), onPrimary = Color(0xFF003354))
-    else lightColorScheme(primary = Color(0xFF245F91), onPrimary = Color.White)
-    MaterialTheme(colorScheme = colors, shapes = Shapes(extraLarge = RoundedCornerShape(32.dp)), content = content)
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else if (dark) darkColorScheme(primary = Color(0xFFA9D2FF), onPrimary = Color(0xFF003354),
+        primaryContainer = Color(0xFF14466D), onPrimaryContainer = Color(0xFFD2E6FF))
+    else lightColorScheme(primary = Color(0xFF245F91), onPrimary = Color.White,
+        primaryContainer = Color(0xFFD2E6FF), onPrimaryContainer = Color(0xFF001D34))
+    MaterialTheme(colorScheme = colors, shapes = Shapes(large = RoundedCornerShape(24.dp),
+        extraLarge = RoundedCornerShape(32.dp)), content = content)
 }
-
-@Composable private fun Dashboard() {
+private val tabs = listOf("Overview", "Apps", "Browser", "Settings")
+@Composable private fun ProtectionApp() {
     val ctx = LocalContext.current
+    val store = remember { SettingsStore(ctx.applicationContext) }
+    var settings by remember { mutableStateOf(store.read()) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    var apps by remember { mutableStateOf(inspect(ctx)) }
-    var result by rememberSaveable { mutableStateOf("") }
-    val labels = listOf("Overview", "Apps", "Diagnostics")
-    Scaffold(bottomBar = {
-        NavigationBar { labels.forEachIndexed { index, label ->
-            NavigationBarItem(selected = tab == index, onClick = { tab = index },
-                icon = { Text(listOf("◉", "▦", "≋")[index], style = MaterialTheme.typography.titleLarge) },
-                label = { Text(label) })
-        } }
-    }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("Urban-Shark", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            when(tab) {
-                0 -> {
-                    Text("Protection", style = MaterialTheme.typography.displaySmall)
-                    Card(shape = MaterialTheme.shapes.extraLarge, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Research mode", style = MaterialTheme.typography.headlineMedium)
-                            Text("No cross-app protection is active. Verify your device before enabling any supported engine.")
-                            Button(onClick = { apps = inspect(ctx); tab = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Check device compatibility") }
+    var apps by remember { mutableStateOf(DeviceInspector.inspect(ctx)) }
+    fun save(next: Settings) { store.save(next); settings = next }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 700.dp
+        Scaffold(bottomBar = {
+            if (!wide) NavigationBar { tabs.forEachIndexed { i, label ->
+                NavigationBarItem(selected = i == tab, onClick = { tab = i },
+                    icon = { Text(listOf("◉", "▦", "◎", "≋")[i]) }, label = { Text(label) })
+            } }
+        }) { padding ->
+            Row(Modifier.fillMaxSize().padding(padding)) {
+                if (wide) NavigationRail { tabs.forEachIndexed { i, label ->
+                    NavigationRailItem(selected = i == tab, onClick = { tab = i },
+                        icon = { Text(listOf("◉", "▦", "◎", "≋")[i]) }, label = { Text(label) })
+                } }
+                if (tab == 2) Box(Modifier.weight(1f).fillMaxHeight().padding(top = 12.dp)) { ProtectedBrowser(settings) }
+                else Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+                    Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        Text("Urban-Shark", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        when(tab) {
+                            0 -> Overview(settings, apps.count { it.support == NativeSupport.NOT_VERIFIED },
+                                { save(settings.copy(enabled = it)) }, { tab = 2 }, { apps = DeviceInspector.inspect(ctx); tab = 1 })
+                            1 -> AppsPage(apps) { apps = DeviceInspector.inspect(ctx) }
+                            3 -> SettingsPage(settings, ::save)
                         }
                     }
-                    Text("Device", style = MaterialTheme.typography.titleMedium)
-                    Text("Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
-                    Text("${apps.count { it.version != null }} of ${apps.size} target apps detected")
-                    HorizontalDivider()
-                    Text("No VPN · No root requested · No replacement APK")
-                    Text("Premium purchases are not available until protection is verified.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                1 -> {
-                    Text("App compatibility", style = MaterialTheme.typography.headlineLarge)
-                    Text("Installed versions are read locally. Detection is not proof of ad blocking.")
-                    OutlinedButton(onClick = { apps = inspect(ctx) }) { Text("Refresh installed apps") }
-                    apps.forEach { app ->
-                        ListItem(headlineContent = { Text(app.name) },
-                            supportingContent = { Text(app.version?.let { "Version $it · Protection unverified" } ?: "Not detected") })
-                        HorizontalDivider()
-                    }
-                }
-                else -> {
-                    Text("Diagnostics", style = MaterialTheme.typography.headlineLarge)
-                    Text("Rule evaluator", style = MaterialTheme.typography.titleMedium)
-                    Text("Runs six deterministic domain-matching cases using reserved test domains. Does not access other apps.")
-                    Button(onClick = { val (pass, total) = runControlledProbe(); result = "$pass / $total local rule cases passed" }) { Text("Run local rule test") }
-                    if (result.isNotEmpty()) Text(result, style = MaterialTheme.typography.titleLarge)
-                    HorizontalDivider()
-                    Text("Runtime access", style = MaterialTheme.typography.titleMedium)
-                    Text("Cross-app runtime integration is not implemented. No elevated permissions requested.")
-                    Text("Data remains on this device. No telemetry or payment integration.")
                 }
             }
         }
     }
+}
+
+@Composable private fun Overview(settings: Settings, detected: Int, toggle: (Boolean) -> Unit,
+    browse: () -> Unit, inspect: () -> Unit) {
+    Text("Your protection", style = MaterialTheme.typography.displaySmall)
+    Card(shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(if (settings.enabled) "Browser filtering enabled" else "Browser filtering paused",
+                style = MaterialTheme.typography.headlineMedium)
+            Text("Applies only to pages opened inside Urban-Shark. Official Android apps are unchanged.")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Filter web requests", Modifier.weight(1f)); Switch(checked = settings.enabled, onCheckedChange = toggle)
+            }
+            Button(onClick = browse, modifier = Modifier.fillMaxWidth()) { Text("Open protected browser") }
+        }
+    }
+    Text("Native app compatibility", style = MaterialTheme.typography.titleLarge)
+    Text("$detected installed target apps detected · no native app protection verified")
+    OutlinedButton(onClick = inspect, modifier = Modifier.fillMaxWidth()) { Text("Inspect installed apps") }
+    HorizontalDivider()
+    Text("Android ${Build.VERSION.RELEASE} · API ${Build.VERSION.SDK_INT}")
+    Text("No VPN · no root · no replacement APK")
+    Text("Premium purchasing is unavailable until the native protection capability is verified.",
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+@Composable private fun AppsPage(apps: List<AppInfo>, refresh: () -> Unit) {
+    Text("App compatibility", style = MaterialTheme.typography.headlineLarge)
+    Text("Versions are inspected locally. No other app is altered.")
+    OutlinedButton(onClick = refresh) { Text("Refresh installed apps") }
+    apps.forEach { app ->
+        ListItem(headlineContent = { Text(app.name) }, supportingContent = {
+            Text(when (app.support) {
+                NativeSupport.NOT_INSTALLED -> "Not detected"
+                NativeSupport.INSPECTION_UNAVAILABLE -> "Inspection unavailable"
+                NativeSupport.NOT_VERIFIED -> "Version ${app.version ?: "unknown"} · code ${app.versionCode} · native protection unsupported"
+            })
+        })
+        HorizontalDivider()
+    }
+}
+@Composable private fun SettingsPage(settings: Settings, save: (Settings) -> Unit) {
+    var draft by rememberSaveable(settings.customRules) { mutableStateOf(settings.customRules) }
+    var status by rememberSaveable { mutableStateOf("") }
+    var invalid by rememberSaveable { mutableStateOf(false) }
+    var probe by rememberSaveable { mutableStateOf("") }
+    Text("Settings", style = MaterialTheme.typography.headlineLarge)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("JavaScript", style = MaterialTheme.typography.titleMedium)
+            Text("Enable for sites that need scripting.", style = MaterialTheme.typography.bodyMedium)
+        }
+        Switch(checked = settings.javascript, onCheckedChange = { save(settings.copy(javascript = it)) })
+    }
+    HorizontalDivider()
+    Text("Custom domain rules", style = MaterialTheme.typography.titleLarge)
+    Text("One domain per line. Prefix with @@ for an exception. Lines beginning with # or ! are comments.")
+    OutlinedTextField(value = draft, onValueChange = {
+        if (it.length <= RuleParser.MAX_CHARS) { draft = it; invalid = false; status = "" }
+    }, modifier = Modifier.fillMaxWidth(), label = { Text("Local rules") }, minLines = 4, maxLines = 8, isError = invalid)
+    Button(onClick = {
+        try {
+            val parsed = RuleParser.parse(draft); save(settings.copy(customRules = draft))
+            status = "Saved ${parsed.blocked.size} block rules and ${parsed.exceptions.size} exceptions."; invalid = false
+        } catch (e: IllegalArgumentException) { status = e.message ?: "Invalid rules."; invalid = true }
+    }, modifier = Modifier.fillMaxWidth()) { Text("Save rules") }
+    if (status.isNotEmpty()) Text(status, color = if (invalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    HorizontalDivider()
+    Text("Diagnostics", style = MaterialTheme.typography.titleLarge)
+    Text("Run local domain-rule and cooperative feed fixtures. These are not tests of installed third-party apps.")
+    OutlinedButton(onClick = {
+        val (passed, total) = runControlledProbe()
+        probe = "$passed/$total domain cases · cooperative fixture " + if (runCooperativeProbe()) "passed" else "failed"
+    }) { Text("Run local diagnostics") }
+    if (probe.isNotEmpty()) Text(probe)
+    Text("Privacy", style = MaterialTheme.typography.titleLarge)
+    Text("No telemetry, remote logs, payment collection or VPN. Website traffic goes directly to the website from the browser.")
 }
